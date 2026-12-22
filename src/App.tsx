@@ -1,9 +1,9 @@
 import type { Session } from "@supabase/supabase-js";
 import { useState, useEffect } from "react";
-import Login from "./login";
-import Painel from "./painel";
-import Publico from "./publico";
 import { supabase } from "./supabase";
+import Login from "./Login";
+import Painel from "./Painel";
+import Publico from "./Publico";
 
 export default function App() {
   const [sessao, setSessao] = useState<Session | null>(null);
