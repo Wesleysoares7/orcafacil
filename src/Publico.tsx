@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import { StatusBadge } from "./components/StatusBadge";
+import { useToast } from "./components/ToastProvider";
 import { formatarMoeda, gerarPixCopiaECola } from "./utils/formato";
 
 type Dados = {
@@ -18,6 +19,7 @@ type Dados = {
 };
 
 export default function Publico({ id }: { id: string }) {
+  const toast = useToast();
   const [o, setO] = useState<Dados | null>(null);
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(true);
@@ -54,7 +56,11 @@ export default function Publico({ id }: { id: string }) {
   async function aprovar() {
     setAprovando(true);
     const { error } = await supabase.rpc("aprovar_orcamento", { p_id: id });
-    if (error) alert(error.message);
+    if (error) {
+      toast.erro(error.message);
+    } else {
+      toast.sucesso("Orçamento aprovado!");
+    }
     await carregar();
     setAprovando(false);
   }
@@ -63,8 +69,9 @@ export default function Publico({ id }: { id: string }) {
     if (!o) return;
     try {
       await navigator.clipboard.writeText(o.chave_pix);
+      toast.sucesso("Chave Pix copiada!");
     } catch {
-      alert("Não foi possível copiar a chave Pix.");
+      toast.erro("Não foi possível copiar a chave Pix.");
     }
   }
 
@@ -72,8 +79,9 @@ export default function Publico({ id }: { id: string }) {
     if (!pixCopiaECola) return;
     try {
       await navigator.clipboard.writeText(pixCopiaECola);
+      toast.sucesso("Pix Copia e Cola copiado!");
     } catch {
-      alert("Não foi possível copiar o código Pix.");
+      toast.erro("Não foi possível copiar o código Pix.");
     }
   }
 

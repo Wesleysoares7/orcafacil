@@ -1,22 +1,19 @@
 import { useState, type FormEvent } from "react";
 import { CampoTexto } from "./components/CampoTexto";
 import { MascoteOrcaFacil, IconeGoogle } from "./components/MascoteOrcaFacil";
+import { useToast } from "./components/ToastProvider";
 import { supabase } from "./supabase";
 
 export default function Login() {
+  const toast = useToast();
   const [modoCadastro, setModoCadastro] = useState(false);
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
   const [digitandoSenha, setDigitandoSenha] = useState(false);
-  const [aviso, setAviso] = useState<{
-    tipo: "erro" | "ok";
-    texto: string;
-  } | null>(null);
   const [carregando, setCarregando] = useState(false);
 
   function trocarModo(paraCadastro: boolean) {
-    setAviso(null);
     setSenha("");
     setConfirmarSenha("");
     setModoCadastro(paraCadastro);
@@ -24,13 +21,9 @@ export default function Login() {
 
   async function entrar(e: FormEvent) {
     e.preventDefault();
-    setAviso(null);
     const emailLimpo = email.trim();
     if (!emailLimpo || senha.length < 6) {
-      setAviso({
-        tipo: "erro",
-        texto: "Informe seu e-mail e uma senha com pelo menos 6 caracteres.",
-      });
+      toast.erro("Informe seu e-mail e uma senha com pelo menos 6 caracteres.");
       return;
     }
 
@@ -42,30 +35,23 @@ export default function Login() {
     setCarregando(false);
 
     if (error) {
-      setAviso({ tipo: "erro", texto: error.message });
+      toast.erro(error.message);
     }
   }
 
   async function cadastrar(e: FormEvent) {
     e.preventDefault();
-    setAviso(null);
     const emailLimpo = email.trim();
     if (!emailLimpo) {
-      setAviso({ tipo: "erro", texto: "Informe um e-mail válido." });
+      toast.erro("Informe um e-mail válido.");
       return;
     }
     if (senha.length < 6) {
-      setAviso({
-        tipo: "erro",
-        texto: "A senha precisa ter pelo menos 6 caracteres.",
-      });
+      toast.erro("A senha precisa ter pelo menos 6 caracteres.");
       return;
     }
     if (senha !== confirmarSenha) {
-      setAviso({
-        tipo: "erro",
-        texto: "As duas senhas não coincidem. Digite novamente.",
-      });
+      toast.erro("As duas senhas não coincidem. Digite novamente.");
       return;
     }
 
@@ -77,23 +63,19 @@ export default function Login() {
     setCarregando(false);
 
     if (error) {
-      setAviso({ tipo: "erro", texto: error.message });
+      toast.erro(error.message);
       return;
     }
 
-    setAviso({
-      tipo: "ok",
-      texto: "Conta criada! Confira seu e-mail se a confirmação estiver ativa.",
-    });
+    toast.sucesso("Conta criada! Confira seu e-mail se a confirmação estiver ativa.");
   }
 
   async function entrarComGoogle() {
-    setAviso(null);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: window.location.origin },
     });
-    if (error) setAviso({ tipo: "erro", texto: error.message });
+    if (error) toast.erro(error.message);
   }
 
   return (
@@ -224,22 +206,6 @@ export default function Login() {
           cursor: pointer;
           text-decoration: underline;
         }
-        .auth-alert {
-          padding: 10px 12px;
-          border-radius: 8px;
-          font-size: 0.82rem;
-          margin-bottom: 0.85rem;
-        }
-        .auth-alert.erro {
-          background: #fef2f2;
-          color: #b91c1c;
-          border: 1px solid #fecaca;
-        }
-        .auth-alert.ok {
-          background: #f0fdf4;
-          color: #15803d;
-          border: 1px solid #bbf7d0;
-        }
         .auth-banner {
           position: absolute;
           top: 0;
@@ -318,10 +284,6 @@ export default function Login() {
             <h1>OrçaFácil</h1>
           </div>
 
-          {modoCadastro && aviso && (
-            <div className={`auth-alert ${aviso.tipo}`}>{aviso.texto}</div>
-          )}
-
           <form onSubmit={cadastrar}>
             <CampoTexto
               className="auth-input"
@@ -376,10 +338,6 @@ export default function Login() {
             <MascoteOrcaFacil escondendoSenha={digitandoSenha} />
             <h1>OrçaFácil</h1>
           </div>
-
-          {!modoCadastro && aviso && (
-            <div className={`auth-alert ${aviso.tipo}`}>{aviso.texto}</div>
-          )}
 
           <form onSubmit={entrar}>
             <CampoTexto
