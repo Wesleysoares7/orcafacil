@@ -1,12 +1,12 @@
 import { useState, useRef, useEffect } from "react";
 
-export function MascoteOrcaFacil({ escondendoSenha }: { escondendoSenha: boolean }) {
+export function MascoteOrcaFacil({ escondendoSenha, tonto = false }: { escondendoSenha: boolean; tonto?: boolean }) {
   const [olhar, setOlhar] = useState({ x: 0, y: 0 });
   const svgRef = useRef<SVGSVGElement | null>(null);
 
   useEffect(() => {
     const mover = (e: MouseEvent) => {
-      if (!svgRef.current) return;
+      if (!svgRef.current || tonto || escondendoSenha) return;
       const rect = svgRef.current.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
@@ -22,7 +22,7 @@ export function MascoteOrcaFacil({ escondendoSenha }: { escondendoSenha: boolean
     };
     window.addEventListener("mousemove", mover);
     return () => window.removeEventListener("mousemove", mover);
-  }, []);
+  }, [tonto, escondendoSenha]);
 
   return (
     <svg
@@ -33,6 +33,85 @@ export function MascoteOrcaFacil({ escondendoSenha }: { escondendoSenha: boolean
       aria-hidden="true"
       style={{ display: "block", flexShrink: 0 }}
     >
+      <defs>
+        {tonto && !escondendoSenha && (
+          <style>{`
+            @keyframes giro-olhos {
+              0% { 
+                cx: 45;
+                cy: 56;
+              }
+              25% {
+                cx: 48;
+                cy: 53;
+              }
+              50% {
+                cx: 45;
+                cy: 50;
+              }
+              75% {
+                cx: 42;
+                cy: 53;
+              }
+              100% {
+                cx: 45;
+                cy: 56;
+              }
+            }
+            @keyframes giro-olhos-dir {
+              0% { 
+                cx: 67;
+                cy: 56;
+              }
+              25% {
+                cx: 70;
+                cy: 53;
+              }
+              50% {
+                cx: 67;
+                cy: 50;
+              }
+              75% {
+                cx: 64;
+                cy: 53;
+              }
+              100% {
+                cx: 67;
+                cy: 56;
+              }
+            }
+            @keyframes inclinar-sobrancelhas {
+              0%, 100% {
+                d: path("M37 48 Q44 45 50 48");
+              }
+              50% {
+                d: path("M37 46 Q44 48 50 46");
+              }
+            }
+            @keyframes inclinar-sobrancelhas-dir {
+              0%, 100% {
+                d: path("M62 48 Q68 45 75 48");
+              }
+              50% {
+                d: path("M62 46 Q68 48 75 46");
+              }
+            }
+            .olho-tontura-esq {
+              animation: giro-olhos 0.28s linear infinite;
+            }
+            .olho-tontura-dir {
+              animation: giro-olhos-dir 0.28s linear infinite;
+            }
+            .sobrancelha-tontura-esq {
+              animation: inclinar-sobrancelhas 0.28s linear infinite;
+            }
+            .sobrancelha-tontura-dir {
+              animation: inclinar-sobrancelhas-dir 0.28s linear infinite;
+            }
+          `}</style>
+        )}
+      </defs>
+
       {/* Orelhas e costeletas */}
       <circle
         cx="25"
@@ -98,6 +177,7 @@ export function MascoteOrcaFacil({ escondendoSenha }: { escondendoSenha: boolean
 
       {/* Sobrancelhas */}
       <path
+        className={tonto && !escondendoSenha ? "sobrancelha-tontura-esq" : ""}
         d="M37 48 Q44 45 50 48"
         fill="none"
         stroke="#4b2e19"
@@ -105,6 +185,7 @@ export function MascoteOrcaFacil({ escondendoSenha }: { escondendoSenha: boolean
         strokeLinecap="round"
       />
       <path
+        className={tonto && !escondendoSenha ? "sobrancelha-tontura-dir" : ""}
         d="M62 48 Q68 45 75 48"
         fill="none"
         stroke="#4b2e19"
@@ -150,10 +231,22 @@ export function MascoteOrcaFacil({ escondendoSenha }: { escondendoSenha: boolean
             stroke="#1e293b"
             strokeWidth="2"
           />
-          <circle cx={45 + olhar.x} cy={56 + olhar.y} r="3.4" fill="#1d4ed8" />
-          <circle cx={67 + olhar.x} cy={56 + olhar.y} r="3.4" fill="#1d4ed8" />
-          <circle cx={45 + olhar.x} cy={56 + olhar.y} r="1.9" fill="#0f172a" />
-          <circle cx={67 + olhar.x} cy={56 + olhar.y} r="1.9" fill="#0f172a" />
+          <circle 
+            className={tonto ? "olho-tontura-esq" : ""} 
+            cx={tonto ? 45 : 45 + olhar.x} 
+            cy={tonto ? 56 : 56 + olhar.y} 
+            r="3.4" 
+            fill="#1d4ed8" 
+          />
+          <circle 
+            className={tonto ? "olho-tontura-dir" : ""} 
+            cx={tonto ? 67 : 67 + olhar.x} 
+            cy={tonto ? 56 : 56 + olhar.y} 
+            r="3.4" 
+            fill="#1d4ed8" 
+          />
+          <circle cx={tonto ? 45 : 45 + olhar.x} cy={tonto ? 56 : 56 + olhar.y} r="1.9" fill="#0f172a" />
+          <circle cx={tonto ? 67 : 67 + olhar.x} cy={tonto ? 56 : 56 + olhar.y} r="1.9" fill="#0f172a" />
         </>
       )}
 
