@@ -137,66 +137,167 @@ export default function Painel() {
     0,
   );
 
+  const statusBadgeClass = (status: string) => {
+    return {
+      enviado: "badge-sent",
+      aprovado: "badge-approved",
+      pago: "badge-paid",
+    }[status] || "badge-sent";
+  };
+
   return (
-    <main className="mx-auto max-w-md space-y-4 p-4">
-      <div className="flex justify-between">
-        <h1 className="text-2xl font-bold">Orçamentos</h1>
-        <button onClick={() => supabase.auth.signOut()}>Sair</button>
-      </div>
+    <main style={{ minHeight: '100vh', backgroundColor: 'var(--bg-light)', padding: '1rem' }}>
+      <div style={{ maxWidth: '960px', margin: '0 auto' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+          <h1 style={{ fontSize: '2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>Orçamentos</h1>
+          <button onClick={() => supabase.auth.signOut()} style={{ padding: '0.5rem 1rem', fontSize: '0.875rem' }}>
+            Sair
+          </button>
+        </div>
 
-      <div>
-        <p>Total em aberto: {moeda.format(totalAberto)}</p>
-        <p>Total pago: {moeda.format(totalPago)}</p>
-      </div>
-
-      <form onSubmit={salvar} className="space-y-2">
-        <input name="cliente" placeholder="Nome do cliente" aria-label="Nome do cliente" required />
-        <input name="telefone" type="tel" placeholder="WhatsApp com DDD" aria-label="WhatsApp com DDD" required />
-        <input name="servico" placeholder="Serviço" aria-label="Serviço" required />
-        <input name="detalhes" placeholder="Detalhes (opcional)" aria-label="Detalhes (opcional)" />
-        <input name="valor" type="number" min="0.01" step="0.01" placeholder="Valor (ex.: 250.00)" aria-label="Valor" required />
-        <label>
-          Prazo em dias
-          <input name="prazo_dias" type="number" min="0" step="1" defaultValue="3" required />
-        </label>
-        <label>
-          Válido até (opcional)
-          <input name="valido_ate" type="date" />
-        </label>
-        <input name="chave_pix" placeholder="Sua chave Pix" aria-label="Sua chave Pix" value={chavePix} onChange={(e) => setChavePix(e.target.value)} required />
-        <input name="recebedor_nome" placeholder="Nome do recebedor (máx. 25)" aria-label="Nome do recebedor" maxLength={25} value={recebedorNome} onChange={(e) => setRecebedorNome(e.target.value)} />
-        <input name="recebedor_cidade" placeholder="Cidade (máx. 15)" aria-label="Cidade" maxLength={15} value={recebedorCidade} onChange={(e) => setRecebedorCidade(e.target.value)} />
-        <button disabled={salvando}>Salvar orçamento</button>
-      </form>
-
-      {lista.map((o) => (
-        <div key={o.id} className="rounded border border-gray-300 p-3">
-          <p className="font-bold">
-            {o.cliente} · {moeda.format(o.valor)}
-          </p>
-          <p>
-            {o.servico} ({o.status})
-          </p>
-          {precisaManutencao(o) && (
-            <p className="text-orange-600">Hora da manutenção</p>
-          )}
-          <div className="mt-2 flex flex-wrap gap-3">
-            <button onClick={() => copiarLink(o)}>Copiar link</button>
-            <a
-              className="py-2 text-green-700 underline"
-              href={linkWhatsApp(o)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Enviar no WhatsApp
-            </a>
-            <button onClick={carregar}>Atualizar</button>
-            {o.status !== "pago" && (
-              <button onClick={() => marcarPago(o.id)}>Marcar como pago</button>
-            )}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
+          <div className="card" style={{ textAlign: 'center', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '20px' }}>
+            <p style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
+              Em aberto
+            </p>
+            <p style={{ fontSize: '1.875rem', fontWeight: 'bold', color: 'var(--accent-primary)' }}>
+              {moeda.format(totalAberto)}
+            </p>
+          </div>
+          <div className="card" style={{ textAlign: 'center', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '20px' }}>
+            <p style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
+              Pago
+            </p>
+            <p style={{ fontSize: '1.875rem', fontWeight: 'bold', color: 'var(--status-paid)' }}>
+              {moeda.format(totalPago)}
+            </p>
           </div>
         </div>
-      ))}
+
+        <div className="card" style={{ marginBottom: '2rem', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '20px' }}>
+          <h2 style={{ fontSize: '1.125rem', fontWeight: '600', marginBottom: '1.5rem', color: 'var(--text-primary)' }}>
+            Novo orçamento
+          </h2>
+          <form onSubmit={salvar} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1rem', alignItems: 'start' }}>
+            <div>
+              <label style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.5rem' }}>
+                Cliente
+              </label>
+              <input name="cliente" placeholder="Nome do cliente" aria-label="Nome do cliente" required />
+            </div>
+            <div>
+              <label style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.5rem' }}>
+                WhatsApp
+              </label>
+              <input name="telefone" type="tel" placeholder="WhatsApp com DDD" aria-label="WhatsApp com DDD" required />
+            </div>
+            <div>
+              <label style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.5rem' }}>
+                Serviço
+              </label>
+              <input name="servico" placeholder="Serviço" aria-label="Serviço" required />
+            </div>
+            <div>
+              <label style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.5rem' }}>
+                Detalhes
+              </label>
+              <input name="detalhes" placeholder="Detalhes (opcional)" aria-label="Detalhes (opcional)" />
+            </div>
+            <div>
+              <label style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.5rem' }}>
+                Valor
+              </label>
+              <input name="valor" type="number" min="0.01" step="0.01" placeholder="Valor (ex.: 250.00)" aria-label="Valor" required />
+            </div>
+            <div>
+              <label style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.5rem' }}>
+                Prazo em dias
+              </label>
+              <input name="prazo_dias" type="number" min="0" step="1" defaultValue="3" required />
+            </div>
+            <div>
+              <label style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.5rem' }}>
+                Válido até
+              </label>
+              <input name="valido_ate" type="date" />
+            </div>
+            <div>
+              <label style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.5rem' }}>
+                Chave Pix
+              </label>
+              <input name="chave_pix" placeholder="Sua chave Pix" aria-label="Sua chave Pix" value={chavePix} onChange={(e) => setChavePix(e.target.value)} required />
+            </div>
+            <div>
+              <label style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.5rem' }}>
+                Recebedor
+              </label>
+              <input name="recebedor_nome" placeholder="Nome do recebedor (máx. 25)" aria-label="Nome do recebedor" maxLength={25} value={recebedorNome} onChange={(e) => setRecebedorNome(e.target.value)} />
+            </div>
+            <div>
+              <label style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.5rem' }}>
+                Cidade
+              </label>
+              <input name="recebedor_cidade" placeholder="Cidade (máx. 15)" aria-label="Cidade" maxLength={15} value={recebedorCidade} onChange={(e) => setRecebedorCidade(e.target.value)} />
+            </div>
+            <button disabled={salvando} style={{ gridColumn: '1 / -1' }} className="button-primary">
+              {salvando ? "Salvando..." : "Salvar orçamento"}
+            </button>
+          </form>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1rem' }}>
+          {lista.map((o) => (
+            <div key={o.id} className="card" style={{ border: '1px solid #e2e8f0', borderRadius: '12px', padding: '20px' }}>
+              <div style={{ marginBottom: '1rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
+                  <div>
+                    <p style={{ fontWeight: '700', fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
+                      {o.cliente}
+                    </p>
+                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
+                      {o.servico}
+                    </p>
+                  </div>
+                  <span className={`badge ${statusBadgeClass(o.status)}`} style={{ whiteSpace: 'nowrap' }}>
+                    {o.status}
+                  </span>
+                </div>
+                <p style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--accent-primary)', marginTop: '0.75rem' }}>
+                  {moeda.format(o.valor)}
+                </p>
+              </div>
+
+              {precisaManutencao(o) && (
+                <div style={{ backgroundColor: '#fef3c7', border: '1px solid #fcd34d', borderRadius: '0.25rem', padding: '0.5rem', marginBottom: '1rem', fontSize: '0.875rem', color: '#92400e' }}>
+                  ⚠ Hora da manutenção
+                </div>
+              )}
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '0.5rem' }}>
+                <button className="button-secondary" onClick={() => copiarLink(o)} style={{ padding: '0.5rem 0.75rem', fontSize: '0.875rem' }}>
+                  Copiar link
+                </button>
+                <a
+                  style={{ padding: '0.5rem 0.75rem', fontSize: '0.875rem', backgroundColor: 'var(--status-approved)', color: 'white', borderRadius: '0.375rem', textAlign: 'center', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                  href={linkWhatsApp(o)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Enviar no WhatsApp
+                </a>
+                <button onClick={() => carregar()} style={{ padding: '0.5rem 0.75rem', fontSize: '0.875rem' }} className="button-secondary">
+                  Atualizar
+                </button>
+                {o.status !== "pago" && (
+                  <button onClick={() => marcarPago(o.id)} style={{ padding: '0.5rem 0.75rem', fontSize: '0.875rem' }} className="button-secondary">
+                    Marcar como pago
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </main>
   );
 }

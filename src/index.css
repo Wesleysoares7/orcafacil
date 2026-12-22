@@ -1,8 +1,119 @@
 @import "tailwindcss";
 
-input {
-  @apply w-full rounded border border-gray-300 p-2;
+:root {
+  --bg-light: #f8f9fa;
+  --surface-white: #ffffff;
+  --border-subtle: #e0e1e3;
+  --text-primary: #1a1a1a;
+  --text-secondary: #6b7280;
+  --accent-primary: #2563eb;
+  --status-sent: #6366f1;
+  --status-approved: #10b981;
+  --status-paid: #059669;
+  --shadow-light: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
+
+body {
+  background-color: var(--bg-light);
+  color: var(--text-primary);
+}
+
+input {
+  @apply w-full rounded border p-2;
+  border-color: var(--border-subtle);
+  background-color: var(--surface-white);
+  color: var(--text-primary);
+}
+
+input::placeholder {
+  color: var(--text-secondary);
+}
+
 button {
-  @apply rounded bg-blue-600 px-3 py-2 text-white cursor-pointer;
+  @apply rounded px-3 py-2 text-white cursor-pointer font-medium;
+  background-color: var(--accent-primary);
+  border: none;
+  box-shadow: var(--shadow-light);
+  transition: all 0.2s;
+}
+
+button:hover:not(:disabled) {
+  opacity: 0.9;
+  box-shadow: var(--shadow-sm);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+a {
+  color: var(--accent-primary);
+  text-decoration: none;
+}
+
+a:hover {
+  opacity: 0.8;
+}
+
+.button-secondary {
+  background-color: white;
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+}
+
+.button-secondary:hover:not(:disabled) {
+  background-color: var(--bg-light);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.badge-sent {
+  background-color: rgba(99, 102, 241, 0.1);
+  color: var(--status-sent);
+}
+
+.badge-approved {
+  background-color: rgba(16, 185, 129, 0.1);
+  color: var(--status-approved);
+}
+
+.badge-paid {
+  background-color: rgba(5, 150, 105, 0.1);
+  color: var(--status-paid);
+}
+
+.pix-code {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px;
+  font-family: monospace;
+  font-size: 12px;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.pix-block {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.card {
+  background-color: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
 }

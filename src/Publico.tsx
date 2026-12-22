@@ -166,9 +166,9 @@ export default function Publico({ id }: { id: string }) {
     }
   }
 
-  if (carregando) return <p className="p-4">Carregando orçamento.</p>;
-  if (erro) return <p className="p-4">Erro ao carregar orçamento: {erro}</p>;
-  if (!o) return <p className="p-4">Orçamento não encontrado.</p>;
+  if (carregando) return <p style={{ padding: '1rem', color: 'var(--text-secondary)' }}>Carregando orçamento.</p>;
+  if (erro) return <p style={{ padding: '1rem', color: '#dc2626' }}>Erro ao carregar orçamento: {erro}</p>;
+  if (!o) return <p style={{ padding: '1rem', color: 'var(--text-secondary)' }}>Orçamento não encontrado.</p>;
 
   const agora = new Date();
   const hoje = [
@@ -178,31 +178,98 @@ export default function Publico({ id }: { id: string }) {
   ].join("-");
   const vencido = o.status === "enviado" && !!o.valido_ate && o.valido_ate < hoje;
 
+  const statusBadgeClass = {
+    enviado: "badge-sent",
+    aprovado: "badge-approved",
+    pago: "badge-paid",
+  }[o.status];
+
   return (
-    <main className="mx-auto max-w-sm space-y-3 p-4">
-      <h1 className="text-2xl font-bold">Olá, {o.cliente}</h1>
-      <p>{o.servico}</p>
-      {o.detalhes && <p>{o.detalhes}</p>}
-      <p className="text-3xl">{moeda.format(o.valor)}</p>
-      <p>Prazo: {o.prazo_dias} dias</p>
-      {o.valido_ate && <p>Válido até: {o.valido_ate.split("-").reverse().join("/")}</p>}
-      <p>Status: {o.status}</p>
-      {vencido && <p>Este orçamento venceu.</p>}
-      {o.status === "enviado" && (
-        <button onClick={aprovar} disabled={vencido || aprovando}>
-          Aprovar orçamento
-        </button>
-      )}
-      {o.status === "aprovado" && (
-        <div>
-          <p>Aprovado! Pague pelo Pix:</p>
-          <input type="text" readOnly value={pixCopiaECola} className="w-full border p-2 mb-2 font-mono text-sm" />
-          <button onClick={copiarPixCopiaECola}>Copiar Pix Copia e Cola</button>
-          <p className="mt-3">Ou use a chave avulsa: <b>{o.chave_pix}</b></p>
-          <button onClick={copiarPix}>Copiar chave Pix</button>
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem', backgroundColor: 'var(--bg-light)' }}>
+      <div className="card" style={{ maxWidth: '460px', width: '100%', backgroundColor: 'white', borderRadius: '14px', border: '1px solid #e2e8f0', boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)', padding: '24px' }}>
+        <h1 style={{ fontSize: '1.875rem', fontWeight: 'bold', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
+          Olá, {o.cliente}
+        </h1>
+        
+        <p style={{ fontSize: '1rem', color: 'var(--text-secondary)', marginBottom: '1rem' }}>{o.servico}</p>
+        
+        {o.detalhes && (
+          <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
+            {o.detalhes}
+          </p>
+        )}
+
+        <div style={{ backgroundColor: 'var(--bg-light)', padding: '1rem', borderRadius: '0.5rem', marginBottom: '1rem', textAlign: 'center' }}>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '0.25rem' }}>
+            Valor
+          </p>
+          <p style={{ fontSize: '2rem', fontWeight: 'bold', color: 'var(--accent-primary)' }}>
+            {moeda.format(o.valor)}
+          </p>
         </div>
-      )}
-      {o.status === "pago" && <p>Pagamento confirmado. Obrigado!</p>}
-    </main>
+
+        <div style={{ marginBottom: '1rem', paddingBottom: '1rem', borderBottom: '1px solid var(--border-subtle)' }}>
+          <p className="text-muted" style={{ marginBottom: '0.5rem' }}>
+            Prazo: <span style={{ color: 'var(--text-primary)', fontWeight: '500' }}>{o.prazo_dias} dias</span>
+          </p>
+          {o.valido_ate && (
+            <p className="text-muted">
+              Válido até: <span style={{ color: 'var(--text-primary)', fontWeight: '500' }}>{o.valido_ate.split("-").reverse().join("/")}</span>
+            </p>
+          )}
+        </div>
+
+        <div style={{ marginBottom: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Status:</span>
+          <span className={`badge ${statusBadgeClass}`}>
+            {o.status}
+          </span>
+        </div>
+
+        {vencido && (
+          <div style={{ backgroundColor: '#fee2e2', border: '1px solid #fca5a5', borderRadius: '0.5rem', padding: '0.75rem', marginBottom: '1rem', color: '#dc2626', fontSize: '0.875rem' }}>
+            Este orçamento venceu.
+          </div>
+        )}
+
+        {o.status === "enviado" && (
+          <button className="button-primary" onClick={aprovar} disabled={vencido || aprovando} style={{ marginBottom: '1rem', width: '100%' }}>
+            {aprovando ? "Aprovando..." : "Aprovar orçamento"}
+          </button>
+        )}
+
+        {o.status === "aprovado" && (
+          <div style={{ marginBottom: '1rem' }}>
+            <p style={{ fontSize: '0.875rem', fontWeight: '600', marginBottom: '0.75rem', color: 'var(--text-primary)' }}>
+              Pague pelo Pix:
+            </p>
+            <div className="pix-code" style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '12px', fontFamily: 'monospace', fontSize: '12px', wordBreak: 'break-all', overflowWrap: 'anywhere', marginBottom: '0.75rem', color: 'var(--text-primary)', lineHeight: '1.5' }}>
+              {pixCopiaECola}
+            </div>
+            <button className="button-primary" onClick={copiarPixCopiaECola} style={{ marginBottom: '1rem', width: '100%' }}>
+              Copiar Pix Copia e Cola
+            </button>
+
+            <div className="pix-block" style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '12px' }}>
+              <p style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
+                Chave Pix avulsa:
+              </p>
+              <p style={{ fontSize: '0.875rem', fontWeight: '600', color: 'var(--text-primary)', wordBreak: 'break-all', overflowWrap: 'anywhere', marginBottom: '0.75rem' }}>
+                {o.chave_pix}
+              </p>
+              <button className="button-primary" onClick={copiarPix} style={{ width: '100%' }}>
+                Copiar chave Pix
+              </button>
+            </div>
+          </div>
+        )}
+
+        {o.status === "pago" && (
+          <div style={{ backgroundColor: '#ecfdf5', border: '1px solid #86efac', borderRadius: '0.5rem', padding: '1rem', textAlign: 'center', color: 'var(--status-paid)', fontWeight: '500' }}>
+            ✓ Pagamento confirmado. Obrigado!
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
