@@ -12,7 +12,10 @@ function MascoteOrcaFacil({ escondendoSenha }: { escondendoSenha: boolean }) {
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
       const angulo = Math.atan2(e.clientY - cy, e.clientX - cx);
-      const dist = Math.min(4, Math.hypot(e.clientX - cx, e.clientY - cy) / 35);
+      const dist = Math.min(
+        3.4,
+        Math.hypot(e.clientX - cx, e.clientY - cy) / 38,
+      );
       setOlhar({
         x: Math.cos(angulo) * dist,
         y: Math.sin(angulo) * dist,
@@ -25,38 +28,92 @@ function MascoteOrcaFacil({ escondendoSenha }: { escondendoSenha: boolean }) {
   return (
     <svg
       ref={svgRef}
-      width="56"
-      height="48"
+      width="62"
+      height="54"
       viewBox="0 0 112 96"
       aria-hidden="true"
       style={{ display: "block", flexShrink: 0 }}
     >
+      {/* Orelhas e costeletas */}
+      <circle
+        cx="25"
+        cy="56"
+        r="7"
+        fill="#fde2c4"
+        stroke="#1e293b"
+        strokeWidth="2.4"
+      />
+      <circle
+        cx="87"
+        cy="56"
+        r="7"
+        fill="#fde2c4"
+        stroke="#1e293b"
+        strokeWidth="2.4"
+      />
+      <rect x="26" y="45" width="7" height="15" rx="3" fill="#4b2e19" />
+      <rect x="79" y="45" width="7" height="15" rx="3" fill="#4b2e19" />
+
+      {/* Rosto */}
       <circle
         cx="56"
-        cy="54"
-        r="30"
+        cy="56"
+        r="29"
         fill="#fde2c4"
         stroke="#1e293b"
         strokeWidth="2.5"
       />
+
+      {/* Boné azul estilo encanador */}
       <path
-        d="M24 44 C24 22, 88 22, 88 44 Z"
+        d="M22 42 C22 14, 90 14, 90 42 Z"
         fill="#2563eb"
         stroke="#1e293b"
         strokeWidth="2.5"
       />
-      <rect x="49" y="21" width="14" height="17" rx="4" fill="#60a5fa" />
-      <rect
-        x="18"
-        y="41"
-        width="76"
-        height="7"
-        rx="3.5"
+      <circle
+        cx="56"
+        cy="28"
+        r="10"
+        fill="#ffffff"
+        stroke="#1e293b"
+        strokeWidth="2"
+      />
+      <text
+        x="56"
+        y="32"
+        textAnchor="middle"
+        fontSize="11"
+        fontWeight="800"
+        fill="#1d4ed8"
+        fontFamily="system-ui, sans-serif"
+      >
+        O
+      </text>
+      <path
+        d="M17 42 Q56 35 95 42 Q95 48 56 46 Q17 48 17 42 Z"
         fill="#1d4ed8"
         stroke="#1e293b"
-        strokeWidth="2.5"
+        strokeWidth="2.4"
       />
 
+      {/* Sobrancelhas */}
+      <path
+        d="M37 48 Q44 45 50 48"
+        fill="none"
+        stroke="#4b2e19"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M62 48 Q68 45 75 48"
+        fill="none"
+        stroke="#4b2e19"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+
+      {/* Olhos */}
       {escondendoSenha ? (
         <>
           <path
@@ -76,58 +133,75 @@ function MascoteOrcaFacil({ escondendoSenha }: { escondendoSenha: boolean }) {
         </>
       ) : (
         <>
-          <circle
+          <ellipse
             cx="45"
-            cy="55"
-            r="7"
+            cy="56"
+            rx="6.5"
+            ry="7.8"
             fill="#ffffff"
             stroke="#1e293b"
             strokeWidth="2"
           />
-          <circle
+          <ellipse
             cx="67"
-            cy="55"
-            r="7"
+            cy="56"
+            rx="6.5"
+            ry="7.8"
             fill="#ffffff"
             stroke="#1e293b"
             strokeWidth="2"
           />
-          <circle cx={45 + olhar.x} cy={55 + olhar.y} r="3.2" fill="#0f172a" />
-          <circle cx={67 + olhar.x} cy={55 + olhar.y} r="3.2" fill="#0f172a" />
+          <circle cx={45 + olhar.x} cy={56 + olhar.y} r="3.4" fill="#1d4ed8" />
+          <circle cx={67 + olhar.x} cy={56 + olhar.y} r="3.4" fill="#1d4ed8" />
+          <circle cx={45 + olhar.x} cy={56 + olhar.y} r="1.9" fill="#0f172a" />
+          <circle cx={67 + olhar.x} cy={56 + olhar.y} r="1.9" fill="#0f172a" />
         </>
       )}
 
+      {/* Bigode cheio */}
       <path
-        d="M47 69 Q56 75 65 69"
-        fill="none"
+        d="M34 69 C36 63, 45 63, 56 67 C67 63, 76 63, 78 69 C75 76, 67 74, 62 72 C59 75, 53 75, 50 72 C45 74, 37 76, 34 69 Z"
+        fill="#3b2314"
         stroke="#1e293b"
-        strokeWidth="2.5"
-        strokeLinecap="round"
+        strokeWidth="2"
+        strokeLinejoin="round"
       />
 
+      {/* Nariz redondo */}
+      <ellipse
+        cx="56"
+        cy="63"
+        rx="8.5"
+        ry="6.8"
+        fill="#f7c89c"
+        stroke="#1e293b"
+        strokeWidth="2.3"
+      />
+
+      {/* Luvas brancas que sobem ao digitar a senha */}
       <g
         style={{
-          transform: escondendoSenha ? "translateY(-18px)" : "translateY(0px)",
+          transform: escondendoSenha ? "translateY(-19px)" : "translateY(4px)",
           transition: "transform 0.2s ease",
         }}
       >
         <rect
           x="33"
-          y="66"
+          y="71"
           width="18"
-          height="14"
-          rx="7"
-          fill="#fde2c4"
+          height="13"
+          rx="6.5"
+          fill="#ffffff"
           stroke="#1e293b"
           strokeWidth="2.2"
         />
         <rect
           x="61"
-          y="66"
+          y="71"
           width="18"
-          height="14"
-          rx="7"
-          fill="#fde2c4"
+          height="13"
+          rx="6.5"
+          fill="#ffffff"
           stroke="#1e293b"
           strokeWidth="2.2"
         />
