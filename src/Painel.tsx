@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import type { SyntheticEvent } from "react";
 import { supabase } from "./supabase";
+import { CampoTexto } from "./components/CampoTexto";
+import { StatusBadge } from "./components/StatusBadge";
+import { formatarMoeda, normalizarTelefoneWhatsApp } from "./utils/formato";
 
 type Orcamento = {
   id: string;
@@ -14,11 +17,6 @@ type Orcamento = {
   recebedor_cidade: string;
 };
 
-const moeda = new Intl.NumberFormat("pt-BR", {
-  style: "currency",
-  currency: "BRL",
-});
-
 function precisaManutencao(o: Orcamento) {
   if (!o.pago_em) return false;
   const limite = new Date();
@@ -31,14 +29,11 @@ function linkOrcamento(o: Orcamento) {
 }
 
 function linkWhatsApp(o: Orcamento) {
-  const digitos = o.telefone.replace(/\D/g, "");
-  const telefone = digitos.length === 10 || digitos.length === 11
-    ? `55${digitos}`
-    : digitos;
+  const telefone = normalizarTelefoneWhatsApp(o.telefone);
   const manutencao = precisaManutencao(o)
     ? " Já está na hora da manutenção. Vamos agendar?"
     : "";
-  const texto = `Olá, ${o.cliente}! Orçamento para ${o.servico}: ${moeda.format(o.valor)}. Veja os detalhes: ${linkOrcamento(o)}${manutencao}`;
+  const texto = `Olá, ${o.cliente}! Orçamento para ${o.servico}: ${formatarMoeda(o.valor)}. Veja os detalhes: ${linkOrcamento(o)}${manutencao}`;
   return `https://wa.me/${telefone}?text=${encodeURIComponent(texto)}`;
 }
 
@@ -137,14 +132,6 @@ export default function Painel() {
     0,
   );
 
-  const statusBadgeClass = (status: string) => {
-    return {
-      enviado: "badge-sent",
-      aprovado: "badge-approved",
-      pago: "badge-paid",
-    }[status] || "badge-sent";
-  };
-
   return (
     <main style={{ minHeight: '100vh', backgroundColor: 'var(--bg-light)', padding: '1rem' }}>
       <div style={{ maxWidth: '960px', margin: '0 auto' }}>
@@ -161,7 +148,7 @@ export default function Painel() {
               Em aberto
             </p>
             <p style={{ fontSize: '1.875rem', fontWeight: 'bold', color: 'var(--accent-primary)' }}>
-              {moeda.format(totalAberto)}
+              {formatarMoeda(totalAberto)}
             </p>
           </div>
           <div className="card" style={{ textAlign: 'center', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '20px' }}>
@@ -169,7 +156,7 @@ export default function Painel() {
               Pago
             </p>
             <p style={{ fontSize: '1.875rem', fontWeight: 'bold', color: 'var(--status-paid)' }}>
-              {moeda.format(totalPago)}
+              {formatarMoeda(totalPago)}
             </p>
           </div>
         </div>
@@ -179,66 +166,16 @@ export default function Painel() {
             Novo orçamento
           </h2>
           <form onSubmit={salvar} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1rem', alignItems: 'start' }}>
-            <div>
-              <label style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.5rem' }}>
-                Cliente
-              </label>
-              <input name="cliente" placeholder="Nome do cliente" aria-label="Nome do cliente" required />
-            </div>
-            <div>
-              <label style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.5rem' }}>
-                WhatsApp
-              </label>
-              <input name="telefone" type="tel" placeholder="WhatsApp com DDD" aria-label="WhatsApp com DDD" required />
-            </div>
-            <div>
-              <label style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.5rem' }}>
-                Serviço
-              </label>
-              <input name="servico" placeholder="Serviço" aria-label="Serviço" required />
-            </div>
-            <div>
-              <label style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.5rem' }}>
-                Detalhes
-              </label>
-              <input name="detalhes" placeholder="Detalhes (opcional)" aria-label="Detalhes (opcional)" />
-            </div>
-            <div>
-              <label style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.5rem' }}>
-                Valor
-              </label>
-              <input name="valor" type="number" min="0.01" step="0.01" placeholder="Valor (ex.: 250.00)" aria-label="Valor" required />
-            </div>
-            <div>
-              <label style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.5rem' }}>
-                Prazo em dias
-              </label>
-              <input name="prazo_dias" type="number" min="0" step="1" defaultValue="3" required />
-            </div>
-            <div>
-              <label style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.5rem' }}>
-                Válido até
-              </label>
-              <input name="valido_ate" type="date" />
-            </div>
-            <div>
-              <label style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.5rem' }}>
-                Chave Pix
-              </label>
-              <input name="chave_pix" placeholder="Sua chave Pix" aria-label="Sua chave Pix" value={chavePix} onChange={(e) => setChavePix(e.target.value)} required />
-            </div>
-            <div>
-              <label style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.5rem' }}>
-                Recebedor
-              </label>
-              <input name="recebedor_nome" placeholder="Nome do recebedor (máx. 25)" aria-label="Nome do recebedor" maxLength={25} value={recebedorNome} onChange={(e) => setRecebedorNome(e.target.value)} />
-            </div>
-            <div>
-              <label style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.5rem' }}>
-                Cidade
-              </label>
-              <input name="recebedor_cidade" placeholder="Cidade (máx. 15)" aria-label="Cidade" maxLength={15} value={recebedorCidade} onChange={(e) => setRecebedorCidade(e.target.value)} />
-            </div>
+            <CampoTexto label="Cliente" name="cliente" placeholder="Nome do cliente" aria-label="Nome do cliente" required />
+            <CampoTexto label="WhatsApp" name="telefone" type="tel" placeholder="WhatsApp com DDD" aria-label="WhatsApp com DDD" required />
+            <CampoTexto label="Serviço" name="servico" placeholder="Serviço" aria-label="Serviço" required />
+            <CampoTexto label="Detalhes" name="detalhes" placeholder="Detalhes (opcional)" aria-label="Detalhes (opcional)" />
+            <CampoTexto label="Valor" name="valor" type="number" min="0.01" step="0.01" placeholder="Valor (ex.: 250.00)" aria-label="Valor" required />
+            <CampoTexto label="Prazo em dias" name="prazo_dias" type="number" min="0" step="1" defaultValue="3" required />
+            <CampoTexto label="Válido até" name="valido_ate" type="date" />
+            <CampoTexto label="Chave Pix" name="chave_pix" placeholder="Sua chave Pix" aria-label="Sua chave Pix" value={chavePix} onChange={(e) => setChavePix(e.target.value)} required />
+            <CampoTexto label="Recebedor" name="recebedor_nome" placeholder="Nome do recebedor (máx. 25)" aria-label="Nome do recebedor" maxLength={25} value={recebedorNome} onChange={(e) => setRecebedorNome(e.target.value)} />
+            <CampoTexto label="Cidade" name="recebedor_cidade" placeholder="Cidade (máx. 15)" aria-label="Cidade" maxLength={15} value={recebedorCidade} onChange={(e) => setRecebedorCidade(e.target.value)} />
             <button disabled={salvando} style={{ gridColumn: '1 / -1' }} className="button-primary">
               {salvando ? "Salvando..." : "Salvar orçamento"}
             </button>
@@ -258,12 +195,10 @@ export default function Painel() {
                       {o.servico}
                     </p>
                   </div>
-                  <span className={`badge ${statusBadgeClass(o.status)}`} style={{ whiteSpace: 'nowrap' }}>
-                    {o.status}
-                  </span>
+                  <StatusBadge status={o.status} style={{ whiteSpace: 'nowrap' }} />
                 </div>
                 <p style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--accent-primary)', marginTop: '0.75rem' }}>
-                  {moeda.format(o.valor)}
+                  {formatarMoeda(o.valor)}
                 </p>
               </div>
 
