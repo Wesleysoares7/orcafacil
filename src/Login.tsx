@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, useRef, useEffect } from "react";
 import { CampoTexto } from "./components/CampoTexto";
 import { MascoteOrcaFacil, IconeGoogle } from "./components/MascoteOrcaFacil";
 import { useToast } from "./components/ToastProvider";
@@ -13,8 +13,19 @@ export default function Login() {
   const [confirmarSenha, setConfirmarSenha] = useState("");
   const [digitandoSenha, setDigitandoSenha] = useState(false);
   const [carregando, setCarregando] = useState(false);
+  const [mascoteTonto, setMascoteTonto] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   function trocarModo(paraCadastro: boolean) {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setMascoteTonto(true);
+    timerRef.current = setTimeout(() => setMascoteTonto(false), 2800);
     setEsqueceuSenha(false);
     setSenha("");
     setConfirmarSenha("");
@@ -281,10 +292,32 @@ export default function Login() {
           background: rgba(255, 255, 255, 0.14);
         }
         @media (max-width: 720px) {
+          @keyframes giroMobileIda {
+            0% {
+              transform: rotateY(0deg);
+            }
+            100% {
+              transform: rotateY(360deg);
+            }
+          }
+          @keyframes giroMobileVolta {
+            0% {
+              transform: rotateY(0deg);
+            }
+            100% {
+              transform: rotateY(-360deg);
+            }
+          }
           .auth-shell {
             grid-template-columns: 1fr;
             min-height: auto;
             max-width: 420px;
+            transform: rotateY(0deg);
+            animation: giroMobileVolta 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+          }
+          .auth-shell.is-cadastro {
+            transform: rotateY(0deg);
+            animation: giroMobileIda 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
           }
           .auth-banner {
             position: static;
@@ -308,7 +341,10 @@ export default function Login() {
           className={`auth-form-slot ${modoCadastro ? "active-slot" : "hidden-slot"}`}
         >
           <div className="auth-brand">
-            <MascoteOrcaFacil escondendoSenha={digitandoSenha} />
+            <MascoteOrcaFacil
+              escondendoSenha={digitandoSenha}
+              tonto={mascoteTonto}
+            />
             <h1>OrçaFácil</h1>
           </div>
 
@@ -363,7 +399,10 @@ export default function Login() {
           className={`auth-form-slot ${!modoCadastro ? "active-slot" : "hidden-slot"}`}
         >
           <div className="auth-brand">
-            <MascoteOrcaFacil escondendoSenha={digitandoSenha} />
+            <MascoteOrcaFacil
+              escondendoSenha={digitandoSenha}
+              tonto={mascoteTonto}
+            />
             <h1>OrçaFácil</h1>
           </div>
 
@@ -392,8 +431,12 @@ export default function Login() {
               disabled={carregando}
             >
               {esqueceuSenha
-                ? (carregando ? "Enviando..." : "Enviar link de recuperação")
-                : (carregando ? "Entrando..." : "Entrar")}
+                ? carregando
+                  ? "Enviando..."
+                  : "Enviar link de recuperação"
+                : carregando
+                  ? "Entrando..."
+                  : "Entrar"}
             </button>
           </form>
 
