@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, type FormEvent } from "react";
 import { supabase } from "./supabase";
 
 function MascoteOrcaFacil({ escondendoSenha }: { escondendoSenha: boolean }) {
@@ -25,11 +25,11 @@ function MascoteOrcaFacil({ escondendoSenha }: { escondendoSenha: boolean }) {
   return (
     <svg
       ref={svgRef}
-      width="112"
-      height="96"
+      width="56"
+      height="48"
       viewBox="0 0 112 96"
       aria-hidden="true"
-      style={{ display: "block", margin: "0 auto 8px" }}
+      style={{ display: "block", flexShrink: 0 }}
     >
       <circle
         cx="56"
@@ -136,165 +136,499 @@ function MascoteOrcaFacil({ escondendoSenha }: { escondendoSenha: boolean }) {
   );
 }
 
+function IconeGoogle() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 48 48"
+      aria-hidden="true"
+      style={{ display: "block", flexShrink: 0 }}
+    >
+      <path
+        fill="#EA4335"
+        d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+      />
+      <path
+        fill="#4285F4"
+        d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+      />
+      <path
+        fill="#34A853"
+        d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+      />
+    </svg>
+  );
+}
+
 export default function Login() {
+  const [modoCadastro, setModoCadastro] = useState(false);
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+  const [confirmarSenha, setConfirmarSenha] = useState("");
   const [digitandoSenha, setDigitandoSenha] = useState(false);
+  const [aviso, setAviso] = useState<{
+    tipo: "erro" | "ok";
+    texto: string;
+  } | null>(null);
+  const [carregando, setCarregando] = useState(false);
 
-  async function autenticar(novo: boolean) {
-    const dados = { email, password: senha };
-    const { error } = novo
-      ? await supabase.auth.signUp(dados)
-      : await supabase.auth.signInWithPassword(dados);
-    if (error) alert(error.message);
+  function trocarModo(paraCadastro: boolean) {
+    setAviso(null);
+    setSenha("");
+    setConfirmarSenha("");
+    setModoCadastro(paraCadastro);
+  }
+
+  async function entrar(e: FormEvent) {
+    e.preventDefault();
+    setAviso(null);
+    const emailLimpo = email.trim();
+    if (!emailLimpo || senha.length < 6) {
+      setAviso({
+        tipo: "erro",
+        texto: "Informe seu e-mail e uma senha com pelo menos 6 caracteres.",
+      });
+      return;
+    }
+
+    setCarregando(true);
+    const { error } = await supabase.auth.signInWithPassword({
+      email: emailLimpo,
+      password: senha,
+    });
+    setCarregando(false);
+
+    if (error) {
+      setAviso({ tipo: "erro", texto: error.message });
+    }
+  }
+
+  async function cadastrar(e: FormEvent) {
+    e.preventDefault();
+    setAviso(null);
+    const emailLimpo = email.trim();
+    if (!emailLimpo) {
+      setAviso({ tipo: "erro", texto: "Informe um e-mail válido." });
+      return;
+    }
+    if (senha.length < 6) {
+      setAviso({
+        tipo: "erro",
+        texto: "A senha precisa ter pelo menos 6 caracteres.",
+      });
+      return;
+    }
+    if (senha !== confirmarSenha) {
+      setAviso({
+        tipo: "erro",
+        texto: "As duas senhas não coincidem. Digite novamente.",
+      });
+      return;
+    }
+
+    setCarregando(true);
+    const { error } = await supabase.auth.signUp({
+      email: emailLimpo,
+      password: senha,
+    });
+    setCarregando(false);
+
+    if (error) {
+      setAviso({ tipo: "erro", texto: error.message });
+      return;
+    }
+
+    setAviso({
+      tipo: "ok",
+      texto: "Conta criada! Confira seu e-mail se a confirmação estiver ativa.",
+    });
   }
 
   async function entrarComGoogle() {
+    setAviso(null);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: window.location.origin },
     });
-    if (error) alert(error.message);
+    if (error) setAviso({ tipo: "erro", texto: error.message });
   }
 
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: "var(--bg-light)",
-        padding: "1rem",
-      }}
-    >
-      <div
-        style={{
-          backgroundColor: "white",
-          maxWidth: "400px",
-          padding: "28px",
-          borderRadius: "14px",
-          border: "1px solid #e2e8f0",
-          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.08)",
-          width: "100%",
-        }}
-      >
-        <MascoteOrcaFacil escondendoSenha={digitandoSenha} />
+    <main className="auth-page">
+      <style>{`
+        .auth-page {
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: var(--bg-light, #f1f5f9);
+          padding: 1rem;
+        }
+        .auth-shell {
+          position: relative;
+          width: 100%;
+          max-width: 860px;
+          min-height: 500px;
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 18px;
+          box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+          overflow: hidden;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          perspective: 1200px;
+        }
+        .auth-form-slot {
+          padding: 36px 32px;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          transition: opacity 0.4s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .auth-form-slot.hidden-slot {
+          opacity: 0;
+          pointer-events: none;
+          transform: rotateY(-12deg) scale(0.96);
+        }
+        .auth-form-slot.active-slot {
+          opacity: 1;
+          pointer-events: auto;
+          transform: rotateY(0deg) scale(1);
+        }
+        .auth-brand {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          margin-bottom: 1.25rem;
+        }
+        .auth-brand h1 {
+          margin: 0;
+          font-size: 1.75rem;
+          font-weight: 700;
+          color: var(--text-primary, #0f172a);
+        }
+        .auth-input {
+          width: 100%;
+          box-sizing: border-box;
+          margin-bottom: 0.75rem;
+          padding: 11px 12px;
+          border: 1px solid #cbd5e1;
+          border-radius: 8px;
+          font-size: 0.92rem;
+        }
+        .auth-btn-main {
+          width: 100%;
+          height: 44px;
+          border: none;
+          border-radius: 8px;
+          background: #1d4ed8;
+          color: #ffffff;
+          font-weight: 600;
+          font-size: 0.92rem;
+          cursor: pointer;
+          margin-top: 0.25rem;
+        }
+        .auth-btn-main:disabled {
+          opacity: 0.65;
+          cursor: not-allowed;
+        }
+        .auth-google-btn {
+          width: 100%;
+          height: 44px;
+          background: #ffffff;
+          border: 1px solid #dadce0;
+          color: #3c4043;
+          border-radius: 8px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          cursor: pointer;
+          font-weight: 500;
+          font-size: 0.875rem;
+        }
+        .auth-google-btn:hover {
+          background: #f8f9fa;
+        }
+        .auth-divider {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          margin: 0.9rem 0;
+          color: #64748b;
+          font-size: 0.82rem;
+        }
+        .auth-divider::before,
+        .auth-divider::after {
+          content: "";
+          flex: 1;
+          height: 1px;
+          background: #e2e8f0;
+        }
+        .auth-switch-text {
+          margin: 1rem 0 0;
+          text-align: center;
+          font-size: 0.86rem;
+          color: #475569;
+        }
+        .auth-switch-link {
+          background: none;
+          border: none;
+          padding: 0;
+          color: #1d4ed8;
+          font-weight: 600;
+          cursor: pointer;
+          text-decoration: underline;
+        }
+        .auth-alert {
+          padding: 10px 12px;
+          border-radius: 8px;
+          font-size: 0.82rem;
+          margin-bottom: 0.85rem;
+        }
+        .auth-alert.erro {
+          background: #fef2f2;
+          color: #b91c1c;
+          border: 1px solid #fecaca;
+        }
+        .auth-alert.ok {
+          background: #f0fdf4;
+          color: #15803d;
+          border: 1px solid #bbf7d0;
+        }
+        .auth-banner {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 50%;
+          height: 100%;
+          background: linear-gradient(145deg, #1e3a8a 0%, #2563eb 100%);
+          color: #ffffff;
+          padding: 40px 34px;
+          box-sizing: border-box;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          transform-style: preserve-3d;
+          transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+          transform: translateX(0%) rotateY(0deg);
+          z-index: 2;
+        }
+        .auth-shell.is-cadastro .auth-banner {
+          transform: translateX(100%) rotateY(360deg);
+        }
+        .auth-banner h2 {
+          margin: 0 0 0.75rem;
+          font-size: 1.6rem;
+          line-height: 1.25;
+        }
+        .auth-banner p {
+          margin: 0 0 1.5rem;
+          font-size: 0.94rem;
+          line-height: 1.55;
+          color: #dbeafe;
+        }
+        .auth-banner-btn {
+          align-self: flex-start;
+          padding: 10px 20px;
+          border-radius: 8px;
+          border: 1.5px solid rgba(255, 255, 255, 0.85);
+          background: transparent;
+          color: #ffffff;
+          font-weight: 600;
+          font-size: 0.88rem;
+          cursor: pointer;
+        }
+        .auth-banner-btn:hover {
+          background: rgba(255, 255, 255, 0.14);
+        }
+        @media (max-width: 720px) {
+          .auth-shell {
+            grid-template-columns: 1fr;
+            min-height: auto;
+            max-width: 420px;
+          }
+          .auth-banner {
+            position: static;
+            width: 100%;
+            height: auto;
+            transform: none !important;
+            padding: 24px;
+            order: -1;
+          }
+          .auth-form-slot.hidden-slot {
+            display: none;
+          }
+          .auth-form-slot {
+            padding: 26px 22px;
+          }
+        }
+      `}</style>
 
-        <h1
-          style={{
-            fontSize: "1.875rem",
-            fontWeight: "bold",
-            marginBottom: "1.5rem",
-            color: "var(--text-primary)",
-          }}
-        >
-          OrçaFácil
-        </h1>
-
-        <input
-          type="email"
-          placeholder="E-mail"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          style={{ marginBottom: "1rem" }}
-        />
-
-        <input
-          type="password"
-          placeholder="Senha (mín. 6)"
-          value={senha}
-          onChange={(e) => setSenha(e.target.value)}
-          style={{ marginBottom: "1rem" }}
-          onFocus={() => setDigitandoSenha(true)}
-          onBlur={() => setDigitandoSenha(false)}
-        />
-
-        <button
-          onClick={() => autenticar(false)}
-          className="button-primary"
-          style={{ width: "100%", marginBottom: "0.75rem" }}
-        >
-          Entrar
-        </button>
-
-        <button
-          onClick={() => autenticar(true)}
-          className="button-secondary"
-          style={{ width: "100%", marginBottom: "1rem" }}
-        >
-          Criar conta
-        </button>
-
+      <section className={`auth-shell ${modoCadastro ? "is-cadastro" : ""}`}>
         <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            marginBottom: "1rem",
-            gap: "0.5rem",
-          }}
+          className={`auth-form-slot ${modoCadastro ? "active-slot" : "hidden-slot"}`}
         >
-          <div style={{ flex: 1, height: "1px", backgroundColor: "#e2e8f0" }} />
-          <span
-            style={{ color: "var(--text-secondary)", fontSize: "0.875rem" }}
-          >
-            ou
-          </span>
-          <div style={{ flex: 1, height: "1px", backgroundColor: "#e2e8f0" }} />
+          <div className="auth-brand">
+            <MascoteOrcaFacil escondendoSenha={digitandoSenha} />
+            <h1>OrçaFácil</h1>
+          </div>
+
+          {modoCadastro && aviso && (
+            <div className={`auth-alert ${aviso.tipo}`}>{aviso.texto}</div>
+          )}
+
+          <form onSubmit={cadastrar}>
+            <input
+              className="auth-input"
+              type="email"
+              placeholder="Seu melhor e-mail"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            <input
+              className="auth-input"
+              type="password"
+              placeholder="Crie uma senha (mín. 6)"
+              value={senha}
+              onChange={(e) => setSenha(e.target.value)}
+              onFocus={() => setDigitandoSenha(true)}
+              onBlur={() => setDigitandoSenha(false)}
+            />
+            <input
+              className="auth-input"
+              type="password"
+              placeholder="Confirme a senha"
+              value={confirmarSenha}
+              onChange={(e) => setConfirmarSenha(e.target.value)}
+              onFocus={() => setDigitandoSenha(true)}
+              onBlur={() => setDigitandoSenha(false)}
+            />
+            <button
+              type="submit"
+              className="auth-btn-main"
+              disabled={carregando}
+            >
+              {carregando ? "Criando..." : "Criar conta"}
+            </button>
+          </form>
+
+          <p className="auth-switch-text">
+            Já tem conta?{" "}
+            <button
+              type="button"
+              className="auth-switch-link"
+              onClick={() => trocarModo(false)}
+            >
+              Entrar
+            </button>
+          </p>
         </div>
 
-        <button
-          onClick={entrarComGoogle}
-          style={{
-            width: "100%",
-            backgroundColor: "#FFFFFF",
-            border: "1px solid #dadce0",
-            color: "#3c4043",
-            borderRadius: "8px",
-            height: "44px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "10px",
-            cursor: "pointer",
-            fontWeight: "500",
-            fontSize: "0.875rem",
-            transition: "background-color 0.2s",
-          }}
-          onMouseEnter={(e) =>
-            (e.currentTarget.style.backgroundColor = "#f8f9fa")
-          }
-          onMouseLeave={(e) =>
-            (e.currentTarget.style.backgroundColor = "#FFFFFF")
-          }
+        <div
+          className={`auth-form-slot ${!modoCadastro ? "active-slot" : "hidden-slot"}`}
         >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 48 48"
-            aria-hidden="true"
-            style={{ display: "block", flexShrink: 0 }}
+          <div className="auth-brand">
+            <MascoteOrcaFacil escondendoSenha={digitandoSenha} />
+            <h1>OrçaFácil</h1>
+          </div>
+
+          {!modoCadastro && aviso && (
+            <div className={`auth-alert ${aviso.tipo}`}>{aviso.texto}</div>
+          )}
+
+          <form onSubmit={entrar}>
+            <input
+              className="auth-input"
+              type="email"
+              placeholder="E-mail"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            <input
+              className="auth-input"
+              type="password"
+              placeholder="Senha (mín. 6)"
+              value={senha}
+              onChange={(e) => setSenha(e.target.value)}
+              onFocus={() => setDigitandoSenha(true)}
+              onBlur={() => setDigitandoSenha(false)}
+            />
+            <button
+              type="submit"
+              className="auth-btn-main"
+              disabled={carregando}
+            >
+              {carregando ? "Entrando..." : "Entrar"}
+            </button>
+          </form>
+
+          <div className="auth-divider">ou</div>
+
+          <button
+            type="button"
+            className="auth-google-btn"
+            onClick={entrarComGoogle}
           >
-            <path
-              fill="#EA4335"
-              d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
-            />
-            <path
-              fill="#4285F4"
-              d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
-            />
-            <path
-              fill="#FBBC05"
-              d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
-            />
-            <path
-              fill="#34A853"
-              d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-            />
-          </svg>
-          Entrar com Google
-        </button>
-      </div>
+            <IconeGoogle />
+            Entrar com Google
+          </button>
+
+          <p className="auth-switch-text">
+            Ainda não usa o app?{" "}
+            <button
+              type="button"
+              className="auth-switch-link"
+              onClick={() => trocarModo(true)}
+            >
+              Cadastrar
+            </button>
+          </p>
+        </div>
+
+        <aside className="auth-banner">
+          {!modoCadastro ? (
+            <>
+              <h2>Orçamentos claros que fecham mais rápido no WhatsApp.</h2>
+              <p>
+                Envie um link profissional com valor, prazo e validade. Seu
+                cliente aprova em um clique e já recebe o Pix Copia e Cola sem
+                troca infinita de áudios.
+              </p>
+              <button
+                type="button"
+                className="auth-banner-btn"
+                onClick={() => trocarModo(true)}
+              >
+                Cadastrar grátis
+              </button>
+            </>
+          ) : (
+            <>
+              <h2>
+                Comece em menos de um minuto e controle o que está em aberto.
+              </h2>
+              <p>
+                Acompanhe propostas enviadas, aprovadas e pagas em um único
+                painel, com sua chave Pix salva para os próximos serviços.
+              </p>
+              <button
+                type="button"
+                className="auth-banner-btn"
+                onClick={() => trocarModo(false)}
+              >
+                Já tenho conta
+              </button>
+            </>
+          )}
+        </aside>
+      </section>
     </main>
   );
 }
