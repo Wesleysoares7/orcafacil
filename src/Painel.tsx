@@ -3,6 +3,7 @@ import type { SyntheticEvent } from "react";
 import { supabase } from "./supabase";
 import { CampoTexto } from "./components/CampoTexto";
 import { StatusBadge } from "./components/StatusBadge";
+import { useToast } from "./components/ToastProvider";
 import { formatarMoeda, normalizarTelefoneWhatsApp } from "./utils/formato";
 
 type Orcamento = {
@@ -38,6 +39,7 @@ function linkWhatsApp(o: Orcamento) {
 }
 
 export default function Painel() {
+  const toast = useToast();
   const [lista, setLista] = useState<Orcamento[]>([]);
   const [chavePix, setChavePix] = useState("");
   const [recebedorNome, setRecebedorNome] = useState("");
@@ -49,7 +51,7 @@ export default function Painel() {
       .from("orcamentos")
       .select("*")
       .order("criado_em", { ascending: false });
-    if (error) alert(error.message);
+    if (error) toast.erro(error.message);
     else setLista(data);
   }
 
@@ -60,7 +62,7 @@ export default function Painel() {
       setRecebedorNome(localStorage.getItem("recebedor_nome") ?? "");
       setRecebedorCidade(localStorage.getItem("recebedor_cidade") ?? "PARNAIBA");
     } catch {
-      alert("Não foi possível recuperar os dados salvos.");
+      toast.erro("Não foi possível recuperar os dados salvos.");
     }
   }, []);
 
@@ -81,13 +83,13 @@ export default function Painel() {
       recebedor_cidade: recebedorCidade.trim(),
     };
     if (!dados.cliente || !dados.telefone || !dados.servico || !dados.chave_pix) {
-      alert("Preencha todos os campos obrigatórios.");
+      toast.erro("Preencha todos os campos obrigatórios.");
       return;
     }
     setSalvando(true);
     const { error } = await supabase.from("orcamentos").insert(dados);
     if (error) {
-      alert(error.message);
+      toast.erro(error.message);
       setSalvando(false);
       return;
     }
@@ -96,12 +98,13 @@ export default function Painel() {
       localStorage.setItem("recebedor_nome", dados.recebedor_nome);
       localStorage.setItem("recebedor_cidade", dados.recebedor_cidade);
     } catch {
-      alert("Orçamento salvo, mas não foi possível guardar os dados.");
+      toast.erro("Orçamento salvo, mas não foi possível guardar os dados.");
     }
     form.reset();
     setChavePix(dados.chave_pix);
     setRecebedorNome(dados.recebedor_nome);
     setRecebedorCidade(dados.recebedor_cidade);
+    toast.sucesso("Orçamento criado com sucesso!");
     await carregar();
     setSalvando(false);
   }
@@ -111,15 +114,20 @@ export default function Painel() {
       .from("orcamentos")
       .update({ status: "pago", pago_em: new Date().toISOString() })
       .eq("id", id);
-    if (error) alert(error.message);
+    if (error) {
+      toast.erro(error.message);
+    } else {
+      toast.sucesso("Orçamento marcado como pago!");
+    }
     await carregar();
   }
 
   async function copiarLink(o: Orcamento) {
     try {
       await navigator.clipboard.writeText(linkOrcamento(o));
+      toast.sucesso("Link copiado para a área de transferência!");
     } catch {
-      alert("Não foi possível copiar o link.");
+      toast.erro("Não foi possível copiar o link.");
     }
   }
 
