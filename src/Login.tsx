@@ -1,9 +1,145 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { supabase } from "./supabase";
+
+function MascoteOrcaFacil({ escondendoSenha }: { escondendoSenha: boolean }) {
+  const [olhar, setOlhar] = useState({ x: 0, y: 0 });
+  const svgRef = useRef<SVGSVGElement | null>(null);
+
+  useEffect(() => {
+    const mover = (e: MouseEvent) => {
+      if (!svgRef.current) return;
+      const rect = svgRef.current.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const angulo = Math.atan2(e.clientY - cy, e.clientX - cx);
+      const dist = Math.min(4, Math.hypot(e.clientX - cx, e.clientY - cy) / 35);
+      setOlhar({
+        x: Math.cos(angulo) * dist,
+        y: Math.sin(angulo) * dist,
+      });
+    };
+    window.addEventListener("mousemove", mover);
+    return () => window.removeEventListener("mousemove", mover);
+  }, []);
+
+  return (
+    <svg
+      ref={svgRef}
+      width="112"
+      height="96"
+      viewBox="0 0 112 96"
+      aria-hidden="true"
+      style={{ display: "block", margin: "0 auto 8px" }}
+    >
+      <circle
+        cx="56"
+        cy="54"
+        r="30"
+        fill="#fde2c4"
+        stroke="#1e293b"
+        strokeWidth="2.5"
+      />
+      <path
+        d="M24 44 C24 22, 88 22, 88 44 Z"
+        fill="#2563eb"
+        stroke="#1e293b"
+        strokeWidth="2.5"
+      />
+      <rect x="49" y="21" width="14" height="17" rx="4" fill="#60a5fa" />
+      <rect
+        x="18"
+        y="41"
+        width="76"
+        height="7"
+        rx="3.5"
+        fill="#1d4ed8"
+        stroke="#1e293b"
+        strokeWidth="2.5"
+      />
+
+      {escondendoSenha ? (
+        <>
+          <path
+            d="M39 56 Q45 51 51 56"
+            fill="none"
+            stroke="#1e293b"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M61 56 Q67 51 73 56"
+            fill="none"
+            stroke="#1e293b"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+        </>
+      ) : (
+        <>
+          <circle
+            cx="45"
+            cy="55"
+            r="7"
+            fill="#ffffff"
+            stroke="#1e293b"
+            strokeWidth="2"
+          />
+          <circle
+            cx="67"
+            cy="55"
+            r="7"
+            fill="#ffffff"
+            stroke="#1e293b"
+            strokeWidth="2"
+          />
+          <circle cx={45 + olhar.x} cy={55 + olhar.y} r="3.2" fill="#0f172a" />
+          <circle cx={67 + olhar.x} cy={55 + olhar.y} r="3.2" fill="#0f172a" />
+        </>
+      )}
+
+      <path
+        d="M47 69 Q56 75 65 69"
+        fill="none"
+        stroke="#1e293b"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+
+      <g
+        style={{
+          transform: escondendoSenha ? "translateY(-18px)" : "translateY(0px)",
+          transition: "transform 0.2s ease",
+        }}
+      >
+        <rect
+          x="33"
+          y="66"
+          width="18"
+          height="14"
+          rx="7"
+          fill="#fde2c4"
+          stroke="#1e293b"
+          strokeWidth="2.2"
+        />
+        <rect
+          x="61"
+          y="66"
+          width="18"
+          height="14"
+          rx="7"
+          fill="#fde2c4"
+          stroke="#1e293b"
+          strokeWidth="2.2"
+        />
+      </g>
+    </svg>
+  );
+}
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+  const [digitandoSenha, setDigitandoSenha] = useState(false);
 
   async function autenticar(novo: boolean) {
     const dados = { email, password: senha };
@@ -43,6 +179,8 @@ export default function Login() {
           width: "100%",
         }}
       >
+        <MascoteOrcaFacil escondendoSenha={digitandoSenha} />
+
         <h1
           style={{
             fontSize: "1.875rem",
@@ -68,6 +206,8 @@ export default function Login() {
           value={senha}
           onChange={(e) => setSenha(e.target.value)}
           style={{ marginBottom: "1rem" }}
+          onFocus={() => setDigitandoSenha(true)}
+          onBlur={() => setDigitandoSenha(false)}
         />
 
         <button
