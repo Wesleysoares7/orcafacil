@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+input {
+  @apply w-full rounded border border-gray-300 p-2;
+}
+button {
+  @apply rounded bg-blue-600 px-3 py-2 text-white cursor-pointer;
+}
