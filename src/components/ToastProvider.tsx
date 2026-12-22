@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState } from "react";
 
 type ToastType = "sucesso" | "erro" | "info";
 
@@ -21,7 +21,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [proximoId, setProximoId] = useState(0);
 
-  const adicionarToast = (tipo: ToastType, mensagem: string, duracaoMs: number = 3500) => {
+  const adicionarToast = (
+    tipo: ToastType,
+    mensagem: string,
+    duracaoMs: number = 3500,
+  ) => {
     const novoId = proximoId;
     setProximoId(proximoId + 1);
 
@@ -32,7 +36,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
     const timer = setTimeout(() => {
       setToasts((prev) =>
-        prev.map((t) => (t.id === novoId ? { ...t, removendo: true } : t))
+        prev.map((t) => (t.id === novoId ? { ...t, removendo: true } : t)),
       );
       const removerTimer = setTimeout(() => {
         setToasts((prev) => prev.filter((t) => t.id !== novoId));
@@ -45,7 +49,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
   const removerToast = (id: number) => {
     setToasts((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, removendo: true } : t))
+      prev.map((t) => (t.id === id ? { ...t, removendo: true } : t)),
     );
     const timer = setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -54,7 +58,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   };
 
   const contextValue: ToastContextType = {
-    sucesso: (mensagem, duracaoMs) => adicionarToast("sucesso", mensagem, duracaoMs),
+    sucesso: (mensagem, duracaoMs) =>
+      adicionarToast("sucesso", mensagem, duracaoMs),
     erro: (mensagem, duracaoMs) => adicionarToast("erro", mensagem, duracaoMs),
     info: (mensagem, duracaoMs) => adicionarToast("info", mensagem, duracaoMs),
   };

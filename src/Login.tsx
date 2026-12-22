@@ -7,6 +7,7 @@ import { supabase } from "./supabase";
 export default function Login() {
   const toast = useToast();
   const [modoCadastro, setModoCadastro] = useState(false);
+  const [esqueceuSenha, setEsqueceuSenha] = useState(false);
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
@@ -14,6 +15,7 @@ export default function Login() {
   const [carregando, setCarregando] = useState(false);
 
   function trocarModo(paraCadastro: boolean) {
+    setEsqueceuSenha(false);
     setSenha("");
     setConfirmarSenha("");
     setModoCadastro(paraCadastro);
@@ -67,7 +69,27 @@ export default function Login() {
       return;
     }
 
-    toast.sucesso("Conta criada! Confira seu e-mail se a confirmação estiver ativa.");
+    toast.sucesso("Conta criada com sucesso!");
+  }
+
+  async function recuperarSenha(e: FormEvent) {
+    e.preventDefault();
+    if (!email.trim()) {
+      toast.erro("Informe um e-mail válido.");
+      return;
+    }
+
+    setCarregando(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: window.location.origin,
+    });
+    setCarregando(false);
+
+    if (error) {
+      toast.erro(error.message);
+      return;
+    }
+    toast.sucesso("Enviamos um link de recuperação para seu e-mail.");
   }
 
   async function entrarComGoogle() {
@@ -141,6 +163,12 @@ export default function Login() {
           border: 1px solid #cbd5e1;
           border-radius: 8px;
           font-size: 0.92rem;
+        }
+        .auth-form-slot .campo-texto-senha {
+          margin-bottom: 0.75rem;
+        }
+        .auth-form-slot .campo-texto-senha .auth-input {
+          margin-bottom: 0;
         }
         .auth-btn-main {
           width: 100%;
@@ -339,7 +367,7 @@ export default function Login() {
             <h1>OrçaFácil</h1>
           </div>
 
-          <form onSubmit={entrar}>
+          <form onSubmit={esqueceuSenha ? recuperarSenha : entrar}>
             <CampoTexto
               className="auth-input"
               type="email"
@@ -347,23 +375,38 @@ export default function Login() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
-            <CampoTexto
-              className="auth-input"
-              type="password"
-              placeholder="Senha (mín. 6)"
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
-              onFocus={() => setDigitandoSenha(true)}
-              onBlur={() => setDigitandoSenha(false)}
-            />
+            {!esqueceuSenha && (
+              <CampoTexto
+                className="auth-input"
+                type="password"
+                placeholder="Senha (mín. 6)"
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                onFocus={() => setDigitandoSenha(true)}
+                onBlur={() => setDigitandoSenha(false)}
+              />
+            )}
             <button
               type="submit"
               className="auth-btn-main"
               disabled={carregando}
             >
-              {carregando ? "Entrando..." : "Entrar"}
+              {esqueceuSenha
+                ? (carregando ? "Enviando..." : "Enviar link de recuperação")
+                : (carregando ? "Entrando..." : "Entrar")}
             </button>
           </form>
+
+          <p className="auth-switch-text">
+            <button
+              type="button"
+              className="auth-switch-link"
+              onClick={() => setEsqueceuSenha((atual) => !atual)}
+              disabled={carregando}
+            >
+              {esqueceuSenha ? "Voltar para entrar" : "Esqueci minha senha"}
+            </button>
+          </p>
 
           <div className="auth-divider">ou</div>
 
