@@ -53,6 +53,8 @@ export default function Painel() {
   const [salvando, setSalvando] = useState(false);
   const [modalNovoAberto, setModalNovoAberto] = useState(false);
   const [paginaAtual, setPaginaAtual] = useState(1);
+  const [buscaCliente, setBuscaCliente] = useState("");
+  const [filtroStatus, setFiltroStatus] = useState<"todos" | "enviado" | "aprovado" | "pago">("todos");
 
   async function carregar() {
     const { data, error } = await supabase
@@ -185,6 +187,10 @@ export default function Painel() {
     }
   }
 
+  function normalizarTexto(texto: string): string {
+    return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  }
+
   const totalAberto = lista.reduce(
     (total, o) => total + (o.status === "enviado" || o.status === "aprovado" ? Number(o.valor) : 0),
     0,
@@ -204,6 +210,13 @@ export default function Painel() {
     (total, o) => total + (o.status === "aprovado" || o.status === "pago" ? Number(o.valor) : 0),
     0,
   );
+
+  const termo = normalizarTexto(buscaCliente);
+  const orcamentosFiltrados = lista.filter((item) => {
+    const passaFiltroStatus = filtroStatus === "todos" || item.status === filtroStatus;
+    const passaFiltroCliente = !termo || normalizarTexto(item.cliente).includes(termo);
+    return passaFiltroStatus && passaFiltroCliente;
+  });
   const clientes = new Map<string, { nome: string; telefone: string; quantidade: number; total: number }>();
   for (const o of lista) {
     const telefone = normalizarTelefoneWhatsApp(o.telefone);
@@ -263,15 +276,79 @@ export default function Painel() {
           <p>Pago: <strong>{formatarMoeda(totalPago)}</strong></p>
         </div>
 
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '12px' }}>
+          <input
+            type="search"
+            placeholder="Buscar por cliente..."
+            value={buscaCliente}
+            onChange={(e) => {
+              setBuscaCliente(e.target.value);
+              setPaginaAtual(1);
+            }}
+            style={{ flex: '1', minWidth: '220px', backgroundColor: 'white', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '9px 12px' }}
+          />
+          {["Todos", "Enviado", "Aprovado", "Pago"].map((status) => {
+            const statusValue = status.toLowerCase() as "todos" | "enviado" | "aprovado" | "pago";
+            const isAtivo = filtroStatus === statusValue;
+            return (
+              <button
+                key={status}
+                onClick={() => {
+                  setFiltroStatus(statusValue);
+                  setPaginaAtual(1);
+                }}
+                style={{
+                  backgroundColor: isAtivo ? '#1d4ed8' : 'white',
+                  color: isAtivo ? 'white' : '#334155',
+                  border: isAtivo ? 'none' : '1px solid #cbd5e1',
+                  borderRadius: '20px',
+                  padding: '8px 16px',
+                  fontSize: '0.875rem',
+                  fontWeight: '500',
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {status}
+              </button>
+            );
+          })}
+          {(buscaCliente.trim() !== "" || filtroStatus !== "todos") && (
+            <button
+              onClick={() => {
+                setBuscaCliente("");
+                setFiltroStatus("todos");
+                setPaginaAtual(1);
+              }}
+              style={{
+                backgroundColor: 'transparent',
+                color: '#64748b',
+                border: 'none',
+                fontSize: '0.875rem',
+                cursor: 'pointer',
+                textDecoration: 'underline',
+                padding: '0',
+              }}
+            >
+              Limpar filtros
+            </button>
+          )}
+        </div>
+
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           {(() => {
-            const totalPaginas = Math.max(1, Math.ceil(lista.length / ITENS_POR_PAGINA));
+            const totalPaginas = Math.max(1, Math.ceil(orcamentosFiltrados.length / ITENS_POR_PAGINA));
             const inicio = (paginaAtual - 1) * ITENS_POR_PAGINA;
             const fim = inicio + ITENS_POR_PAGINA;
-            const orcamentosExibidos = lista.slice(inicio, fim);
+            const orcamentosExibidos = orcamentosFiltrados.slice(inicio, fim);
 
             return (
               <>
+                {orcamentosExibidos.length === 0 && lista.length > 0 && (
+                  <div style={{ backgroundColor: 'white', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '32px 16px', textAlign: 'center' }}>
+                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>Nenhum orçamento corresponde aos filtros atuais.</p>
+                  </div>
+                )}
                 {orcamentosExibidos.map((o) => (
                   <div key={o.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', backgroundColor: 'white', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '14px 16px', flexWrap: 'wrap' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', minWidth: '150px', flex: '1' }}>
@@ -314,7 +391,7 @@ export default function Painel() {
                   </div>
                 ))}
 
-                {lista.length > 0 && (
+                {orcamentosFiltrados.length > 0 && (
                   <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1rem', marginTop: '2rem', flexWrap: 'wrap' }}>
                     <button
                       onClick={() => setPaginaAtual(Math.max(1, paginaAtual - 1))}
@@ -325,7 +402,7 @@ export default function Painel() {
                       Anterior
                     </button>
                     <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', whiteSpace: 'nowrap' }}>
-                      Página {paginaAtual} de {totalPaginas} • {lista.length} orçamentos
+                      Página {paginaAtual} de {totalPaginas} • {orcamentosFiltrados.length} orçamentos
                     </p>
                     <button
                       onClick={() => setPaginaAtual(Math.min(totalPaginas, paginaAtual + 1))}
