@@ -40,6 +40,8 @@ function linkWhatsApp(o: Orcamento) {
   return `https://wa.me/${telefone}?text=${encodeURIComponent(texto)}`;
 }
 
+const ITENS_POR_PAGINA = 8;
+
 export default function Painel() {
   const toast = useToast();
   const [abaAtiva, setAbaAtiva] = useState<AbaPainel>("orcamentos");
@@ -50,6 +52,7 @@ export default function Painel() {
   const [recebedorCidade, setRecebedorCidade] = useState("PARNAIBA");
   const [salvando, setSalvando] = useState(false);
   const [modalNovoAberto, setModalNovoAberto] = useState(false);
+  const [paginaAtual, setPaginaAtual] = useState(1);
 
   async function carregar() {
     const { data, error } = await supabase
@@ -57,7 +60,10 @@ export default function Painel() {
       .select("*")
       .order("criado_em", { ascending: false });
     if (error) toast.erro(error.message);
-    else setLista(data);
+    else {
+      setLista(data);
+      setPaginaAtual(1);
+    }
   }
 
   useEffect(() => {
@@ -86,6 +92,13 @@ export default function Painel() {
       return () => window.removeEventListener("keydown", handleEscape);
     }
   }, [modalNovoAberto]);
+
+  useEffect(() => {
+    const totalPaginas = Math.max(1, Math.ceil(lista.length / ITENS_POR_PAGINA));
+    if (paginaAtual > totalPaginas) {
+      setPaginaAtual(totalPaginas);
+    }
+  }, [lista.length, paginaAtual]);
 
   async function salvar(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -213,6 +226,11 @@ export default function Painel() {
         .painel-resumo-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; }
         .painel-resumo-rotulo { font-size: .875rem; color: var(--text-secondary); margin-bottom: .5rem; }
         .painel-resumo-valor { font-size: 1.5rem; font-weight: 700; color: var(--text-primary); overflow-wrap: anywhere; }
+        @media (max-width: 768px) {
+          .painel-resumo { grid-template-columns: 1fr; }
+          [style*="display: flex"][style*="gap: 16px"] { flex-direction: column; align-items: flex-start !important; justify-content: flex-start !important; }
+          [style*="display: flex"][style*="gap: 8px"][style*="flex-wrap: wrap"] { justify-content: flex-start !important; }
+        }
         @media (max-width: 480px) { .painel-resumo { grid-template-columns: 1fr; } }
       `}</style>
       <div style={{ maxWidth: '960px', margin: '0 auto' }}>
@@ -245,55 +263,83 @@ export default function Painel() {
           <p>Pago: <strong>{formatarMoeda(totalPago)}</strong></p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: '1rem' }}>
-          {lista.map((o) => (
-            <div key={o.id} className="card" style={{ border: '1px solid #e2e8f0', borderRadius: '12px', padding: '20px' }}>
-              <div style={{ marginBottom: '1rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
-                  <div>
-                    <p style={{ fontWeight: '700', fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
-                      {o.cliente}
-                    </p>
-                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
-                      {o.servico}
-                    </p>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          {(() => {
+            const totalPaginas = Math.max(1, Math.ceil(lista.length / ITENS_POR_PAGINA));
+            const inicio = (paginaAtual - 1) * ITENS_POR_PAGINA;
+            const fim = inicio + ITENS_POR_PAGINA;
+            const orcamentosExibidos = lista.slice(inicio, fim);
+
+            return (
+              <>
+                {orcamentosExibidos.map((o) => (
+                  <div key={o.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', backgroundColor: 'white', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '14px 16px', flexWrap: 'wrap' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', minWidth: '150px', flex: '1' }}>
+                      <p style={{ fontWeight: '700', fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
+                        {o.cliente}
+                      </p>
+                      <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
+                        {o.servico}
+                      </p>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem', flex: '0 0 auto' }}>
+                      <p style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--accent-primary)' }}>
+                        {formatarMoeda(o.valor)}
+                      </p>
+                      <StatusBadge status={o.status} />
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', flex: '0 0 auto', justifyContent: 'flex-end' }}>
+                      <button className="button-secondary" onClick={() => copiarLink(o)} style={{ padding: '0.5rem 0.75rem', fontSize: '0.875rem', whiteSpace: 'nowrap' }}>
+                        Copiar link
+                      </button>
+                      <a
+                        style={{ padding: '0.5rem 0.75rem', fontSize: '0.875rem', backgroundColor: 'var(--status-approved)', color: 'white', borderRadius: '0.375rem', textAlign: 'center', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap' }}
+                        href={linkWhatsApp(o)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Enviar no WhatsApp
+                      </a>
+                      <button onClick={() => carregar()} style={{ padding: '0.5rem 0.75rem', fontSize: '0.875rem', whiteSpace: 'nowrap' }} className="button-secondary">
+                        Atualizar
+                      </button>
+                      {o.status !== "pago" && (
+                        <button onClick={() => marcarPago(o.id)} style={{ padding: '0.5rem 0.75rem', fontSize: '0.875rem', whiteSpace: 'nowrap' }} className="button-secondary">
+                          Marcar como pago
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <StatusBadge status={o.status} style={{ whiteSpace: 'nowrap' }} />
-                </div>
-                <p style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--accent-primary)', marginTop: '0.75rem' }}>
-                  {formatarMoeda(o.valor)}
-                </p>
-              </div>
+                ))}
 
-              {precisaManutencao(o) && (
-                <div style={{ backgroundColor: '#fef3c7', border: '1px solid #fcd34d', borderRadius: '0.25rem', padding: '0.5rem', marginBottom: '1rem', fontSize: '0.875rem', color: '#92400e' }}>
-                  ⚠ Hora da manutenção
-                </div>
-              )}
-
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '0.5rem' }}>
-                <button className="button-secondary" onClick={() => copiarLink(o)} style={{ padding: '0.5rem 0.75rem', fontSize: '0.875rem' }}>
-                  Copiar link
-                </button>
-                <a
-                  style={{ padding: '0.5rem 0.75rem', fontSize: '0.875rem', backgroundColor: 'var(--status-approved)', color: 'white', borderRadius: '0.375rem', textAlign: 'center', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                  href={linkWhatsApp(o)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Enviar no WhatsApp
-                </a>
-                <button onClick={() => carregar()} style={{ padding: '0.5rem 0.75rem', fontSize: '0.875rem' }} className="button-secondary">
-                  Atualizar
-                </button>
-                {o.status !== "pago" && (
-                  <button onClick={() => marcarPago(o.id)} style={{ padding: '0.5rem 0.75rem', fontSize: '0.875rem' }} className="button-secondary">
-                    Marcar como pago
-                  </button>
+                {lista.length > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1rem', marginTop: '2rem', flexWrap: 'wrap' }}>
+                    <button
+                      onClick={() => setPaginaAtual(Math.max(1, paginaAtual - 1))}
+                      disabled={paginaAtual === 1}
+                      style={{ padding: '0.5rem 1rem', fontSize: '0.875rem' }}
+                      className="button-secondary"
+                    >
+                      Anterior
+                    </button>
+                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', whiteSpace: 'nowrap' }}>
+                      Página {paginaAtual} de {totalPaginas} • {lista.length} orçamentos
+                    </p>
+                    <button
+                      onClick={() => setPaginaAtual(Math.min(totalPaginas, paginaAtual + 1))}
+                      disabled={paginaAtual === totalPaginas}
+                      style={{ padding: '0.5rem 1rem', fontSize: '0.875rem' }}
+                      className="button-secondary"
+                    >
+                      Próxima
+                    </button>
+                  </div>
                 )}
-              </div>
-            </div>
-          ))}
+              </>
+            );
+          })()}
         </div>
         </section>
 
