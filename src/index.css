@@ -1,17 +1,29 @@
 @import "tailwindcss";
 
 :root {
-  --bg-light: #f8f9fa;
-  --surface-white: #ffffff;
-  --border-subtle: #e0e1e3;
-  --text-primary: #1a1a1a;
-  --text-secondary: #6b7280;
+  --bg-light: #f1f5f9;
+  --surface: #ffffff;
+  --surface-soft: #f8fafc;
+  --border: #e2e8f0;
+  --border-input: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
   --accent-primary: #2563eb;
   --status-sent: #6366f1;
   --status-approved: #10b981;
   --status-paid: #059669;
   --shadow-light: 0 1px 3px rgba(0, 0, 0, 0.08);
   --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+html[data-theme="dark"] {
+  --bg-light: #0b1220;
+  --surface: #111827;
+  --surface-soft: #1f2937;
+  --border: #263244;
+  --border-input: #334155;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
 }
 
 body {
@@ -21,13 +33,21 @@ body {
 
 input {
   @apply w-full rounded border p-2;
-  border-color: var(--border-subtle);
-  background-color: var(--surface-white);
+  border-color: var(--border-input);
+  background-color: var(--surface);
   color: var(--text-primary);
 }
 
 input::placeholder {
   color: var(--text-secondary);
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: var(--surface-soft);
+  color: var(--text-primary);
+  border-color: var(--border-input);
 }
 
 button {
@@ -58,13 +78,13 @@ a:hover {
 }
 
 .button-secondary {
-  background-color: white;
+  background-color: var(--surface);
   color: var(--text-primary);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-input);
 }
 
 .button-secondary:hover:not(:disabled) {
-  background-color: var(--bg-light);
+  background-color: var(--surface-soft);
 }
 
 .badge {
@@ -92,8 +112,8 @@ a:hover {
 }
 
 .pix-code {
-  background-color: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background-color: var(--surface-soft);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 12px;
   font-family: monospace;
@@ -105,15 +125,15 @@ a:hover {
 }
 
 .pix-block {
-  background-color: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background-color: var(--surface-soft);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 12px;
 }
 
 .card {
-  background-color: white;
-  border: 1px solid #e2e8f0;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 16px;
 }
