@@ -7,9 +7,8 @@ import { StatusBadge } from "./components/StatusBadge";
 import { useToast } from "./components/ToastProvider";
 import { formatarMoeda, normalizarTelefoneWhatsApp } from "./utils/formato";
 import { Master } from "./Master";
-
-const WHATSAPP_SUPORTE = "5586981825254";
-const EMAIL_SUPORTE = ""; // Preencha quando tiver um e-mail de suporte
+import { WHATSAPP_SUPORTE, EMAIL_SUPORTE } from "./config";
+import type { StatusOrcamento, StatusAcessoUsuario } from "./types/dominio";
 
 type Orcamento = {
   id: string;
@@ -17,7 +16,7 @@ type Orcamento = {
   telefone: string;
   servico: string;
   valor: number;
-  status: "enviado" | "aprovado" | "pago";
+  status: StatusOrcamento;
   criado_em: string;
   pago_em: string | null;
   recebedor_nome: string;
@@ -62,7 +61,7 @@ export default function Painel() {
   const [filtroStatus, setFiltroStatus] = useState<
     "todos" | "enviado" | "aprovado" | "pago"
   >("todos");
-  const [acesso, setAcesso] = useState<{ pode_usar: boolean; plano_ativo: boolean; dias_restantes: number } | null>(null);
+  const [acesso, setAcesso] = useState<StatusAcessoUsuario | null>(null);
 
   async function carregar() {
     const { data, error } = await supabase
@@ -382,6 +381,7 @@ export default function Painel() {
                 clientes: "Clientes",
                 relatorios: "Relatórios",
                 configuracoes: "Configurações",
+                master: "Master",
               }[abaAtiva]
             }
           </h1>
@@ -391,6 +391,7 @@ export default function Painel() {
               <h2>Orçamentos</h2>
               <button
                 className="button-primary"
+                type="button"
                 onClick={() => setModalNovoAberto(true)}
                 disabled={acesso?.pode_usar === false}
               >
@@ -512,6 +513,8 @@ export default function Painel() {
                 return (
                   <button
                     key={status}
+                    type="button"
+                    aria-pressed={isAtivo}
                     onClick={() => {
                       setFiltroStatus(statusValue);
                       setPaginaAtual(1);
@@ -524,6 +527,7 @@ export default function Painel() {
               })}
               {(buscaCliente.trim() !== "" || filtroStatus !== "todos") && (
                 <button
+                  type="button"
                   onClick={() => {
                     setBuscaCliente("");
                     setFiltroStatus("todos");
@@ -602,6 +606,7 @@ export default function Painel() {
 
                         <div className="painel-orcamento-acoes">
                           <button
+                            type="button"
                             className="button-secondary"
                             onClick={() => copiarLink(o)}
                           >
@@ -626,6 +631,7 @@ export default function Painel() {
                             Enviar no WhatsApp
                           </a>
                           <button
+                            type="button"
                             onClick={() => carregar()}
                             className="button-secondary"
                           >
@@ -633,6 +639,7 @@ export default function Painel() {
                           </button>
                           {o.status !== "pago" && (
                             <button
+                              type="button"
                               onClick={() => marcarPago(o.id)}
                               className="button-secondary"
                               disabled={acesso?.pode_usar === false}
@@ -656,6 +663,7 @@ export default function Painel() {
                         }}
                       >
                         <button
+                          type="button"
                           onClick={() =>
                             setPaginaAtual(Math.max(1, paginaAtual - 1))
                           }
@@ -679,6 +687,7 @@ export default function Painel() {
                           {orcamentosFiltrados.length} orçamentos
                         </p>
                         <button
+                          type="button"
                           onClick={() =>
                             setPaginaAtual(
                               Math.min(totalPaginas, paginaAtual + 1),
@@ -718,6 +727,8 @@ export default function Painel() {
               }}
             >
               <div
+                role="dialog"
+                aria-modal="true"
                 style={{
                   maxWidth: "680px",
                   width: "100%",
@@ -746,6 +757,7 @@ export default function Painel() {
                     Novo orçamento
                   </h2>
                   <button
+                    type="button"
                     onClick={() => setModalNovoAberto(false)}
                     aria-label="Fechar modal"
                     style={{
@@ -850,6 +862,7 @@ export default function Painel() {
                     onChange={(e) => setRecebedorCidade(e.target.value)}
                   />
                   <button
+                    type="submit"
                     disabled={salvando}
                     style={{ gridColumn: "1 / -1" }}
                     className="button-primary"
