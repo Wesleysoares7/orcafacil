@@ -7,6 +7,9 @@ import { StatusBadge } from "./components/StatusBadge";
 import { useToast } from "./components/ToastProvider";
 import { formatarMoeda, normalizarTelefoneWhatsApp } from "./utils/formato";
 
+// Substituir pelo número real de suporte
+const WHATSAPP_SUPORTE = "5586999999999";
+
 type Orcamento = {
   id: string;
   cliente: string;
@@ -57,6 +60,7 @@ export default function Painel() {
   const [filtroStatus, setFiltroStatus] = useState<
     "todos" | "enviado" | "aprovado" | "pago"
   >("todos");
+  const [acesso, setAcesso] = useState<{ pode_usar: boolean; plano_ativo: boolean; dias_restantes: number } | null>(null);
 
   async function carregar() {
     const { data, error } = await supabase
@@ -70,8 +74,19 @@ export default function Painel() {
     }
   }
 
+  async function carregarStatusAcesso() {
+    const { data, error } = await supabase.rpc("status_acesso");
+    if (error) {
+      toast.erro("Erro ao carregar status de acesso.");
+    } else {
+      const acessoData = Array.isArray(data) ? data[0] : data;
+      setAcesso(acessoData);
+    }
+  }
+
   useEffect(() => {
     void carregar();
+    void carregarStatusAcesso();
     void supabase.auth.getUser().then(({ data, error }) => {
       if (error) toast.erro(error.message);
       else setEmailUsuario(data.user?.email ?? "");
@@ -111,6 +126,10 @@ export default function Painel() {
 
   async function salvar(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (acesso?.pode_usar === false) {
+      toast.erro("Período de teste encerrado. Ative seu plano para continuar.");
+      return;
+    }
     const form = e.currentTarget;
     const campos = new FormData(form);
     const dados = {
@@ -137,7 +156,12 @@ export default function Painel() {
     setSalvando(true);
     const { error } = await supabase.from("orcamentos").insert(dados);
     if (error) {
-      toast.erro(error.message);
+      if (error.code === "42501" || error.message.includes("row-level security")) {
+        toast.erro("Período de teste encerrado. Ative seu plano para continuar.");
+        await carregarStatusAcesso();
+      } else {
+        toast.erro(error.message);
+      }
       setSalvando(false);
       return;
     }
@@ -159,12 +183,21 @@ export default function Painel() {
   }
 
   async function marcarPago(id: string) {
+    if (acesso?.pode_usar === false) {
+      toast.erro("Período de teste encerrado. Ative seu plano para continuar.");
+      return;
+    }
     const { error } = await supabase
       .from("orcamentos")
       .update({ status: "pago", pago_em: new Date().toISOString() })
       .eq("id", id);
     if (error) {
-      toast.erro(error.message);
+      if (error.code === "42501" || error.message.includes("row-level security")) {
+        toast.erro("Período de teste encerrado. Ative seu plano para continuar.");
+        await carregarStatusAcesso();
+      } else {
+        toast.erro(error.message);
+      }
     } else {
       toast.sucesso("Orçamento marcado como pago!");
     }
@@ -348,10 +381,52 @@ export default function Painel() {
               <button
                 className="button-primary"
                 onClick={() => setModalNovoAberto(true)}
+                disabled={acesso?.pode_usar === false}
               >
                 + Novo orçamento
               </button>
             </div>
+            {acesso && !acesso.plano_ativo && (
+              <div
+                style={{
+                  borderRadius: "12px",
+                  padding: "12px 16px",
+                  marginBottom: "1.5rem",
+                  backgroundColor: acesso.pode_usar ? "var(--surface)" : "#fee2e2",
+                  borderLeft: acesso.pode_usar ? "4px solid var(--accent-primary)" : "4px solid #ef4444",
+                  color: acesso.pode_usar ? "var(--text-primary)" : "#7f1d1d",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: "12px",
+                }}
+              >
+                <span style={{ fontSize: "0.95rem" }}>
+                  {acesso.pode_usar
+                    ? `Teste grátis: ${acesso.dias_restantes} dia(s) restante(s)`
+                    : "Seu período de teste de 7 dias encerrou. Seus orçamentos antigos continuam disponíveis para consulta."}
+                </span>
+                <a
+                  href={`https://wa.me/${WHATSAPP_SUPORTE}?text=${encodeURIComponent(
+                    acesso.pode_usar
+                      ? "Olá! Gostaria de ativar meu plano."
+                      : `Olá! Meu período de teste expirou. Meu e-mail é: ${emailUsuario}`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    color: acesso.pode_usar ? "var(--accent-primary)" : "#dc2626",
+                    textDecoration: "none",
+                    fontWeight: "500",
+                    fontSize: "0.9rem",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {acesso.pode_usar ? "Ativar plano" : "Liberar acesso no WhatsApp"}
+                </a>
+              </div>
+            )}
             <div className="painel-resumo">
               {[
                 ["Orçamentos hoje", orcamentosHoje.length],
@@ -529,6 +604,7 @@ export default function Painel() {
                             <button
                               onClick={() => marcarPago(o.id)}
                               className="button-secondary"
+                              disabled={acesso?.pode_usar === false}
                             >
                               Marcar como pago
                             </button>
