@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { SyntheticEvent } from "react";
 import { supabase } from "./supabase";
 import { CampoTexto } from "./components/CampoTexto";
+import { MenuLateral, type AbaPainel } from "./components/MenuLateral";
 import { StatusBadge } from "./components/StatusBadge";
 import { useToast } from "./components/ToastProvider";
 import { formatarMoeda, normalizarTelefoneWhatsApp } from "./utils/formato";
@@ -13,6 +14,7 @@ type Orcamento = {
   servico: string;
   valor: number;
   status: "enviado" | "aprovado" | "pago";
+  criado_em: string;
   pago_em: string | null;
   recebedor_nome: string;
   recebedor_cidade: string;
@@ -40,6 +42,8 @@ function linkWhatsApp(o: Orcamento) {
 
 export default function Painel() {
   const toast = useToast();
+  const [abaAtiva, setAbaAtiva] = useState<AbaPainel>("orcamentos");
+  const [emailUsuario, setEmailUsuario] = useState("");
   const [lista, setLista] = useState<Orcamento[]>([]);
   const [chavePix, setChavePix] = useState("");
   const [recebedorNome, setRecebedorNome] = useState("");
@@ -57,6 +61,10 @@ export default function Painel() {
 
   useEffect(() => {
     void carregar();
+    void supabase.auth.getUser().then(({ data, error }) => {
+      if (error) toast.erro(error.message);
+      else setEmailUsuario(data.user?.email ?? "");
+    });
     try {
       setChavePix(localStorage.getItem("chave_pix") ?? "");
       setRecebedorNome(localStorage.getItem("recebedor_nome") ?? "");
@@ -131,6 +139,25 @@ export default function Painel() {
     }
   }
 
+  function salvarConfiguracoes(e: SyntheticEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const campos = new FormData(e.currentTarget);
+    const pix = String(campos.get("chave_pix") ?? "").trim();
+    const nome = String(campos.get("recebedor_nome") ?? "").trim();
+    const cidade = String(campos.get("recebedor_cidade") ?? "").trim();
+    try {
+      localStorage.setItem("chave_pix", pix);
+      localStorage.setItem("recebedor_nome", nome);
+      localStorage.setItem("recebedor_cidade", cidade);
+      setChavePix(pix);
+      setRecebedorNome(nome);
+      setRecebedorCidade(cidade);
+      toast.sucesso("Configurações salvas com sucesso!");
+    } catch {
+      toast.erro("Não foi possível salvar as configurações.");
+    }
+  }
+
   const totalAberto = lista.reduce(
     (total, o) => total + (o.status === "enviado" || o.status === "aprovado" ? Number(o.valor) : 0),
     0,
@@ -139,41 +166,70 @@ export default function Painel() {
     (total, o) => total + (o.status === "pago" ? Number(o.valor) : 0),
     0,
   );
+  const totalAprovado = lista.reduce(
+    (total, o) => total + (o.status === "aprovado" ? Number(o.valor) : 0),
+    0,
+  );
+  const aprovados = lista.filter((o) => o.status === "aprovado" || o.status === "pago");
+  const hoje = new Date().toDateString();
+  const orcamentosHoje = lista.filter((o) => new Date(o.criado_em).toDateString() === hoje);
+  const aprovadosHoje = orcamentosHoje.reduce(
+    (total, o) => total + (o.status === "aprovado" || o.status === "pago" ? Number(o.valor) : 0),
+    0,
+  );
+  const clientes = new Map<string, { nome: string; telefone: string; quantidade: number; total: number }>();
+  for (const o of lista) {
+    const telefone = normalizarTelefoneWhatsApp(o.telefone);
+    const chave = telefone || `sem-telefone-${o.id}`;
+    const cliente = clientes.get(chave);
+    if (cliente) {
+      cliente.quantidade += 1;
+      cliente.total += Number(o.valor);
+    } else {
+      clientes.set(chave, { nome: o.cliente, telefone: o.telefone, quantidade: 1, total: Number(o.valor) });
+    }
+  }
+  const iniciaisUsuario = emailUsuario.split("@")[0].slice(0, 2).toUpperCase() || "OF";
 
   return (
-    <main style={{ minHeight: '100vh', backgroundColor: 'var(--bg-light)', padding: '1rem' }}>
+    <MenuLateral abaAtiva={abaAtiva} aoSelecionar={setAbaAtiva} aoSair={() => { void supabase.auth.signOut(); }} iniciaisUsuario={iniciaisUsuario} emailUsuario={emailUsuario}>
+    <main style={{ minHeight: 'calc(100vh - 60px)', backgroundColor: 'var(--bg-light)', padding: '1rem' }}>
+      <style>{`
+        .painel-resumo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .painel-resumo-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; }
+        .painel-resumo-rotulo { font-size: .875rem; color: var(--text-secondary); margin-bottom: .5rem; }
+        .painel-resumo-valor { font-size: 1.5rem; font-weight: 700; color: var(--text-primary); overflow-wrap: anywhere; }
+        @media (max-width: 480px) { .painel-resumo { grid-template-columns: 1fr; } }
+      `}</style>
       <div style={{ maxWidth: '960px', margin: '0 auto' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-          <h1 style={{ fontSize: '2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>Orçamentos</h1>
-          <button onClick={() => supabase.auth.signOut()} style={{ padding: '0.5rem 1rem', fontSize: '0.875rem' }}>
-            Sair
-          </button>
-        </div>
+        <h1 style={{ fontSize: '2rem', fontWeight: 'bold', color: 'var(--text-primary)', marginBottom: '2rem' }}>
+          {{ orcamentos: "Orçamentos", clientes: "Clientes", relatorios: "Relatórios", configuracoes: "Configurações" }[abaAtiva]}
+        </h1>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
-          <div className="card" style={{ textAlign: 'center', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '20px' }}>
-            <p style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
-              Em aberto
-            </p>
-            <p style={{ fontSize: '1.875rem', fontWeight: 'bold', color: 'var(--accent-primary)' }}>
-              {formatarMoeda(totalAberto)}
-            </p>
-          </div>
-          <div className="card" style={{ textAlign: 'center', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '20px' }}>
-            <p style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
-              Pago
-            </p>
-            <p style={{ fontSize: '1.875rem', fontWeight: 'bold', color: 'var(--status-paid)' }}>
-              {formatarMoeda(totalPago)}
-            </p>
-          </div>
+        <section hidden={abaAtiva !== "orcamentos"}>
+        <div className="painel-resumo">
+          {[
+            ["Orçamentos hoje", orcamentosHoje.length],
+            ["Aprovados hoje", formatarMoeda(aprovadosHoje)],
+            ["Aguardando", lista.filter((o) => o.status === "enviado").length],
+            ["Concluídos", lista.filter((o) => o.status === "pago").length],
+          ].map(([rotulo, valor]) => (
+            <div className="card painel-resumo-card" key={rotulo}>
+              <p className="painel-resumo-rotulo">{rotulo}</p>
+              <p className="painel-resumo-valor">{valor}</p>
+            </div>
+          ))}
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginBottom: '2rem', color: 'var(--text-secondary)' }}>
+          <p>Em aberto: <strong>{formatarMoeda(totalAberto)}</strong></p>
+          <p>Pago: <strong>{formatarMoeda(totalPago)}</strong></p>
         </div>
 
         <div className="card" style={{ marginBottom: '2rem', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '20px' }}>
           <h2 style={{ fontSize: '1.125rem', fontWeight: '600', marginBottom: '1.5rem', color: 'var(--text-primary)' }}>
             Novo orçamento
           </h2>
-          <form onSubmit={salvar} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1rem', alignItems: 'start' }}>
+          <form onSubmit={salvar} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(250px, 100%), 1fr))', gap: '1rem', alignItems: 'start' }}>
             <CampoTexto label="Cliente" name="cliente" placeholder="Nome do cliente" aria-label="Nome do cliente" required />
             <CampoTexto label="WhatsApp" name="telefone" type="tel" placeholder="WhatsApp com DDD" aria-label="WhatsApp com DDD" required />
             <CampoTexto label="Serviço" name="servico" placeholder="Serviço" aria-label="Serviço" required />
@@ -190,7 +246,7 @@ export default function Painel() {
           </form>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: '1rem' }}>
           {lista.map((o) => (
             <div key={o.id} className="card" style={{ border: '1px solid #e2e8f0', borderRadius: '12px', padding: '20px' }}>
               <div style={{ marginBottom: '1rem' }}>
@@ -240,7 +296,51 @@ export default function Painel() {
             </div>
           ))}
         </div>
+        </section>
+
+        {abaAtiva === "clientes" && (
+          <div style={{ display: "grid", gap: "1rem" }}>
+            {clientes.size === 0 && <p>Nenhum cliente encontrado.</p>}
+            {Array.from(clientes.entries()).map(([telefone, cliente]) => (
+              <div className="card" key={telefone}>
+                <h2 style={{ fontWeight: 700, fontSize: "1.125rem" }}>{cliente.nome}</h2>
+                <p>WhatsApp: {cliente.telefone}</p>
+                <p>Orçamentos: {cliente.quantidade}</p>
+                <p>Total: {formatarMoeda(cliente.total)}</p>
+                {normalizarTelefoneWhatsApp(cliente.telefone) && (
+                  <a href={`https://wa.me/${normalizarTelefoneWhatsApp(cliente.telefone)}`} target="_blank" rel="noopener noreferrer">Abrir conversa no WhatsApp</a>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {abaAtiva === "relatorios" && (
+          <div className="painel-resumo">
+            {[
+              ["Total em aberto", formatarMoeda(totalAberto)],
+              ["Total aprovado", formatarMoeda(totalAprovado)],
+              ["Total pago", formatarMoeda(totalPago)],
+              ["Taxa de aprovação", `${lista.length ? ((aprovados.length / lista.length) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) : "0"}%`],
+            ].map(([rotulo, valor]) => (
+              <div className="card painel-resumo-card" key={rotulo}>
+                <p className="painel-resumo-rotulo">{rotulo}</p>
+                <p className="painel-resumo-valor">{valor}</p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {abaAtiva === "configuracoes" && (
+          <form className="card" onSubmit={salvarConfiguracoes} style={{ display: "grid", gap: "1rem", maxWidth: "600px" }}>
+            <CampoTexto label="Chave Pix" name="chave_pix" defaultValue={chavePix} />
+            <CampoTexto label="Recebedor" name="recebedor_nome" maxLength={25} defaultValue={recebedorNome} />
+            <CampoTexto label="Cidade" name="recebedor_cidade" maxLength={15} defaultValue={recebedorCidade} />
+            <button type="submit" className="button-primary">Salvar configurações</button>
+          </form>
+        )}
       </div>
     </main>
+    </MenuLateral>
   );
 }
