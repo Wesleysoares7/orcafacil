@@ -49,6 +49,7 @@ export default function Painel() {
   const [recebedorNome, setRecebedorNome] = useState("");
   const [recebedorCidade, setRecebedorCidade] = useState("PARNAIBA");
   const [salvando, setSalvando] = useState(false);
+  const [modalNovoAberto, setModalNovoAberto] = useState(false);
 
   async function carregar() {
     const { data, error } = await supabase
@@ -73,6 +74,18 @@ export default function Painel() {
       toast.erro("Não foi possível recuperar os dados salvos.");
     }
   }, []);
+
+  useEffect(() => {
+    function handleEscape(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setModalNovoAberto(false);
+      }
+    }
+    if (modalNovoAberto) {
+      window.addEventListener("keydown", handleEscape);
+      return () => window.removeEventListener("keydown", handleEscape);
+    }
+  }, [modalNovoAberto]);
 
   async function salvar(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -113,6 +126,7 @@ export default function Painel() {
     setRecebedorNome(dados.recebedor_nome);
     setRecebedorCidade(dados.recebedor_cidade);
     toast.sucesso("Orçamento criado com sucesso!");
+    setModalNovoAberto(false);
     await carregar();
     setSalvando(false);
   }
@@ -207,6 +221,12 @@ export default function Painel() {
         </h1>
 
         <section hidden={abaAtiva !== "orcamentos"}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '2rem' }}>
+          <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>Orçamentos</h2>
+          <button className="button-primary" onClick={() => setModalNovoAberto(true)}>
+            + Novo orçamento
+          </button>
+        </div>
         <div className="painel-resumo">
           {[
             ["Orçamentos hoje", orcamentosHoje.length],
@@ -223,27 +243,6 @@ export default function Painel() {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginBottom: '2rem', color: 'var(--text-secondary)' }}>
           <p>Em aberto: <strong>{formatarMoeda(totalAberto)}</strong></p>
           <p>Pago: <strong>{formatarMoeda(totalPago)}</strong></p>
-        </div>
-
-        <div className="card" style={{ marginBottom: '2rem', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '20px' }}>
-          <h2 style={{ fontSize: '1.125rem', fontWeight: '600', marginBottom: '1.5rem', color: 'var(--text-primary)' }}>
-            Novo orçamento
-          </h2>
-          <form onSubmit={salvar} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(250px, 100%), 1fr))', gap: '1rem', alignItems: 'start' }}>
-            <CampoTexto label="Cliente" name="cliente" placeholder="Nome do cliente" aria-label="Nome do cliente" required />
-            <CampoTexto label="WhatsApp" name="telefone" type="tel" placeholder="WhatsApp com DDD" aria-label="WhatsApp com DDD" required />
-            <CampoTexto label="Serviço" name="servico" placeholder="Serviço" aria-label="Serviço" required />
-            <CampoTexto label="Detalhes" name="detalhes" placeholder="Detalhes (opcional)" aria-label="Detalhes (opcional)" />
-            <CampoTexto label="Valor" name="valor" type="number" min="0.01" step="0.01" placeholder="Valor (ex.: 250.00)" aria-label="Valor" required />
-            <CampoTexto label="Prazo em dias" name="prazo_dias" type="number" min="0" step="1" defaultValue="3" required />
-            <CampoTexto label="Válido até" name="valido_ate" type="date" />
-            <CampoTexto label="Chave Pix" name="chave_pix" placeholder="Sua chave Pix" aria-label="Sua chave Pix" value={chavePix} onChange={(e) => setChavePix(e.target.value)} required />
-            <CampoTexto label="Recebedor" name="recebedor_nome" placeholder="Nome do recebedor (máx. 25)" aria-label="Nome do recebedor" maxLength={25} value={recebedorNome} onChange={(e) => setRecebedorNome(e.target.value)} />
-            <CampoTexto label="Cidade" name="recebedor_cidade" placeholder="Cidade (máx. 15)" aria-label="Cidade" maxLength={15} value={recebedorCidade} onChange={(e) => setRecebedorCidade(e.target.value)} />
-            <button disabled={salvando} style={{ gridColumn: '1 / -1' }} className="button-primary">
-              {salvando ? "Salvando..." : "Salvar orçamento"}
-            </button>
-          </form>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: '1rem' }}>
@@ -297,6 +296,36 @@ export default function Painel() {
           ))}
         </div>
         </section>
+
+        {modalNovoAberto && (
+          <div style={{ position: 'fixed', inset: '0', background: 'rgba(15, 23, 42, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', zIndex: 1000 }} onClick={(e) => {
+            if (e.target === e.currentTarget) setModalNovoAberto(false);
+          }}>
+            <div style={{ maxWidth: '680px', width: '100%', maxHeight: '90vh', overflowY: 'auto', borderRadius: '14px', padding: '24px', backgroundColor: 'white' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--text-primary)' }}>Novo orçamento</h2>
+                <button onClick={() => setModalNovoAberto(false)} aria-label="Fechar modal" style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: 'var(--text-secondary)', padding: 0 }}>
+                  ×
+                </button>
+              </div>
+              <form onSubmit={salvar} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(250px, 100%), 1fr))', gap: '1rem', alignItems: 'start' }}>
+                <CampoTexto label="Cliente" name="cliente" placeholder="Nome do cliente" aria-label="Nome do cliente" required />
+                <CampoTexto label="WhatsApp" name="telefone" type="tel" placeholder="WhatsApp com DDD" aria-label="WhatsApp com DDD" required />
+                <CampoTexto label="Serviço" name="servico" placeholder="Serviço" aria-label="Serviço" required />
+                <CampoTexto label="Detalhes" name="detalhes" placeholder="Detalhes (opcional)" aria-label="Detalhes (opcional)" />
+                <CampoTexto label="Valor" name="valor" type="number" min="0.01" step="0.01" placeholder="Valor (ex.: 250.00)" aria-label="Valor" required />
+                <CampoTexto label="Prazo em dias" name="prazo_dias" type="number" min="0" step="1" defaultValue="3" required />
+                <CampoTexto label="Válido até" name="valido_ate" type="date" />
+                <CampoTexto label="Chave Pix" name="chave_pix" placeholder="Sua chave Pix" aria-label="Sua chave Pix" value={chavePix} onChange={(e) => setChavePix(e.target.value)} required />
+                <CampoTexto label="Recebedor" name="recebedor_nome" placeholder="Nome do recebedor (máx. 25)" aria-label="Nome do recebedor" maxLength={25} value={recebedorNome} onChange={(e) => setRecebedorNome(e.target.value)} />
+                <CampoTexto label="Cidade" name="recebedor_cidade" placeholder="Cidade (máx. 15)" aria-label="Cidade" maxLength={15} value={recebedorCidade} onChange={(e) => setRecebedorCidade(e.target.value)} />
+                <button disabled={salvando} style={{ gridColumn: '1 / -1' }} className="button-primary">
+                  {salvando ? "Salvando..." : "Salvar orçamento"}
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
 
         {abaAtiva === "clientes" && (
           <div style={{ display: "grid", gap: "1rem" }}>
