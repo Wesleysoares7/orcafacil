@@ -7,8 +7,8 @@ import { StatusBadge } from "./components/StatusBadge";
 import { useToast } from "./components/ToastProvider";
 import { formatarMoeda, normalizarTelefoneWhatsApp } from "./utils/formato";
 
-// Substituir pelo número real de suporte
-const WHATSAPP_SUPORTE = "5586999999999";
+const WHATSAPP_SUPORTE = "5586981825254";
+const EMAIL_SUPORTE = ""; // Preencha quando tiver um e-mail de suporte
 
 type Orcamento = {
   id: string;
@@ -407,24 +407,44 @@ export default function Painel() {
                     ? `Teste grátis: ${acesso.dias_restantes} dia(s) restante(s)`
                     : "Seu período de teste de 7 dias encerrou. Seus orçamentos antigos continuam disponíveis para consulta."}
                 </span>
-                <a
-                  href={`https://wa.me/${WHATSAPP_SUPORTE}?text=${encodeURIComponent(
-                    acesso.pode_usar
-                      ? "Olá! Gostaria de ativar meu plano."
-                      : `Olá! Meu período de teste expirou. Meu e-mail é: ${emailUsuario}`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    color: acesso.pode_usar ? "var(--accent-primary)" : "#dc2626",
-                    textDecoration: "none",
-                    fontWeight: "500",
-                    fontSize: "0.9rem",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {acesso.pode_usar ? "Ativar plano" : "Liberar acesso no WhatsApp"}
-                </a>
+                <div style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
+                  <a
+                    href={`https://wa.me/${WHATSAPP_SUPORTE}?text=${encodeURIComponent(
+                      acesso.pode_usar
+                        ? "Olá! Gostaria de ativar meu plano."
+                        : `Olá! Meu período de teste expirou. Meu e-mail é: ${emailUsuario}`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      color: acesso.pode_usar ? "var(--accent-primary)" : "#dc2626",
+                      textDecoration: "none",
+                      fontWeight: "500",
+                      fontSize: "0.9rem",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {acesso.pode_usar ? "Ativar plano" : "Liberar acesso no WhatsApp"}
+                  </a>
+                  {EMAIL_SUPORTE.trim() !== "" && (
+                    <a
+                      href={`mailto:${EMAIL_SUPORTE}?subject=${encodeURIComponent("Ativar plano OrçaFácil")}&body=${encodeURIComponent(
+                        acesso.pode_usar
+                          ? "Olá! Gostaria de ativar meu plano."
+                          : `Olá! Meu período de teste expirou. Meu e-mail é: ${emailUsuario}`
+                      )}`}
+                      style={{
+                        color: acesso.pode_usar ? "var(--accent-primary)" : "#dc2626",
+                        textDecoration: "none",
+                        fontWeight: "500",
+                        fontSize: "0.9rem",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      Enviar e-mail
+                    </a>
+                  )}
+                </div>
               </div>
             )}
             <div className="painel-resumo">
