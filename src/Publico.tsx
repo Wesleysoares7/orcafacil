@@ -3,6 +3,7 @@ import { supabase } from "./supabase";
 import { StatusBadge } from "./components/StatusBadge";
 import { useToast } from "./components/ToastProvider";
 import { formatarMoeda, gerarPixCopiaECola } from "./utils/formato";
+import type { StatusOrcamento } from "./types/dominio";
 
 type Dados = {
   cliente: string;
@@ -11,7 +12,7 @@ type Dados = {
   valor: number;
   prazo_dias: number;
   valido_ate: string | null;
-  status: "enviado" | "aprovado" | "pago";
+  status: StatusOrcamento;
   chave_pix: string;
   recebedor_nome: string;
   recebedor_cidade: string;
@@ -144,7 +145,7 @@ export default function Publico({ id }: { id: string }) {
         )}
 
         {o.status === "enviado" && (
-          <button className="button-primary" onClick={aprovar} disabled={vencido || aprovando} style={{ marginBottom: '1rem', width: '100%' }}>
+          <button type="button" className="button-primary" onClick={aprovar} disabled={vencido || aprovando} style={{ marginBottom: '1rem', width: '100%' }}>
             {aprovando ? "Aprovando..." : "Aprovar orçamento"}
           </button>
         )}
@@ -157,7 +158,7 @@ export default function Publico({ id }: { id: string }) {
             <div className="pix-code" style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '12px', fontFamily: 'monospace', fontSize: '12px', wordBreak: 'break-all', overflowWrap: 'anywhere', marginBottom: '0.75rem', color: 'var(--text-primary)', lineHeight: '1.5' }}>
               {pixCopiaECola}
             </div>
-            <button className="button-primary" onClick={copiarPixCopiaECola} style={{ marginBottom: '1rem', width: '100%' }}>
+            <button type="button" className="button-primary" onClick={copiarPixCopiaECola} style={{ marginBottom: '1rem', width: '100%' }}>
               Copiar Pix Copia e Cola
             </button>
 
@@ -168,7 +169,7 @@ export default function Publico({ id }: { id: string }) {
               <p style={{ fontSize: '0.875rem', fontWeight: '600', color: 'var(--text-primary)', wordBreak: 'break-all', overflowWrap: 'anywhere', marginBottom: '0.75rem' }}>
                 {o.chave_pix}
               </p>
-              <button className="button-primary" onClick={copiarPix} style={{ width: '100%' }}>
+              <button type="button" className="button-primary" onClick={copiarPix} style={{ width: '100%' }}>
                 Copiar chave Pix
               </button>
             </div>

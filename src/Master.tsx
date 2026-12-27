@@ -1,18 +1,8 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { supabase } from "./supabase";
 import { useToast } from "./components/ToastProvider";
-
-const PLANOS_DIAS = [30, 90, 120, 365] as const;
-
-type Usuario = {
-  user_id: string;
-  email: string;
-  status_acesso: "trial" | "ativo" | "vencido";
-  criado_em: string;
-  trial_ate: string | null;
-  ativo_ate: string | null;
-  total_orcamentos: number;
-};
+import { PLANOS_DIAS } from "./config";
+import type { UsuarioMaster as Usuario } from "./types/dominio";
 
 export function Master() {
   const toast = useToast();
@@ -46,12 +36,17 @@ export function Master() {
   }
 
   useEffect(() => {
-    carregarUsuarios();
+    let ativo = true;
+    const fetchData = async () => {
+      if (ativo) {
+        await carregarUsuarios();
+      }
+    };
+    void fetchData();
+    return () => {
+      ativo = false;
+    };
   }, [busca, filtroStatus, pagina]);
-
-  useEffect(() => {
-    setPagina(1);
-  }, [busca, filtroStatus]);
 
   async function liberarAcesso(userId: string, dias: number) {
     setLiberandoId(userId);
@@ -131,19 +126,25 @@ export function Master() {
               type="search"
               placeholder="Buscar por e-mail..."
               value={busca}
-              onChange={(e) => setBusca(e.target.value)}
+              onChange={(e) => {
+                setBusca(e.target.value);
+                setPagina(1);
+              }}
             />
           </div>
           <div className="master-pills">
             {["todos", "trial", "ativo", "vencido"].map((status) => (
               <button
                 key={status}
+                type="button"
                 className={`master-pill${filtroStatus === status ? " ativo" : ""}`}
-                onClick={() =>
+                aria-pressed={filtroStatus === status}
+                onClick={() => {
                   setFiltroStatus(
                     status as "todos" | "trial" | "ativo" | "vencido",
-                  )
-                }
+                  );
+                  setPagina(1);
+                }}
               >
                 {status === "todos" && "Todos"}
                 {status === "trial" && "Em teste"}
@@ -154,10 +155,12 @@ export function Master() {
           </div>
           {(busca || filtroStatus !== "todos") && (
             <button
+              type="button"
               className="master-clear"
               onClick={() => {
                 setBusca("");
                 setFiltroStatus("todos");
+                setPagina(1);
               }}
             >
               Limpar filtros
@@ -201,6 +204,7 @@ export function Master() {
                       {PLANOS_DIAS.map((dias) => (
                         <button
                           key={dias}
+                          type="button"
                           className="master-btn"
                           disabled={liberandoId === u.user_id}
                           onClick={() => liberarAcesso(u.user_id, dias)}
@@ -247,6 +251,7 @@ export function Master() {
                       {PLANOS_DIAS.map((dias) => (
                         <button
                           key={dias}
+                          type="button"
                           className="master-btn"
                           disabled={liberandoId === u.user_id}
                           onClick={() => liberarAcesso(u.user_id, dias)}
@@ -262,6 +267,7 @@ export function Master() {
 
             <div className="master-paginacao">
               <button
+                type="button"
                 className="master-paginacao-btn"
                 disabled={pagina === 1}
                 onClick={() => setPagina(Math.max(1, pagina - 1))}
@@ -273,6 +279,7 @@ export function Master() {
                 {totalRegistros !== 1 ? "s" : ""}
               </span>
               <button
+                type="button"
                 className="master-paginacao-btn"
                 disabled={pagina === totalPaginas}
                 onClick={() => setPagina(Math.min(totalPaginas, pagina + 1))}
