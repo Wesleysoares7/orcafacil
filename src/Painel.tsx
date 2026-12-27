@@ -288,10 +288,38 @@ export default function Painel() {
         .painel-resumo-card { border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
         .painel-resumo-rotulo { font-size: .875rem; color: var(--text-secondary); margin-bottom: .5rem; }
         .painel-resumo-valor { font-size: 1.5rem; font-weight: 700; color: var(--text-primary); overflow-wrap: anywhere; }
+        .painel-titulo-acoes { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 2rem; }
+        .painel-titulo-acoes h2 { font-size: 1.5rem; font-weight: bold; color: var(--text-primary); margin: 0; }
+        .painel-busca-filtros { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+        .painel-busca-input { flex: 1; min-width: 220px; background-color: var(--surface); border: 1px solid var(--border-input); border-radius: 8px; padding: 9px 12px; color: var(--text-primary); }
+        .painel-status-btn { background-color: var(--surface); color: var(--text-primary); border: 1px solid var(--border-input); border-radius: 20px; padding: 8px 16px; font-size: 0.875rem; font-weight: 500; cursor: pointer; white-space: nowrap; }
+        .painel-status-btn.ativo { background-color: #1d4ed8; color: white; }
+        .painel-limpar-btn { background-color: transparent; color: var(--text-secondary); border: none; font-size: 0.875rem; cursor: pointer; text-decoration: underline; padding: 0; }
+        .painel-orcamento-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; background-color: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; flex-wrap: wrap; }
+        .painel-orcamento-info { display: flex; flex-direction: column; min-width: 150px; flex: 1; }
+        .painel-orcamento-info-cliente { font-weight: 700; font-size: 1rem; color: var(--text-primary); margin-bottom: 0.25rem; }
+        .painel-orcamento-info-servico { color: var(--text-secondary); font-size: 0.875rem; }
+        .painel-orcamento-valor-status { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; flex: 0 0 auto; }
+        .painel-orcamento-valor { font-size: 1.25rem; font-weight: 700; color: var(--accent-primary); }
+        .painel-orcamento-acoes { display: flex; gap: 8px; flex-wrap: wrap; flex: 0 0 auto; justify-content: flex-end; }
         @media (max-width: 768px) {
-          .painel-resumo { grid-template-columns: 1fr; }
-          [style*="display: flex"][style*="gap: 16px"] { flex-direction: column; align-items: flex-start !important; justify-content: flex-start !important; }
-          [style*="display: flex"][style*="gap: 8px"][style*="flex-wrap: wrap"] { justify-content: flex-start !important; }
+          .painel-titulo-acoes { flex-direction: row; gap: 10px; }
+          .painel-titulo-acoes h2 { font-size: 1.25rem; }
+          .painel-titulo-acoes .button-primary { padding: 8px 12px; font-size: 0.82rem; }
+          .painel-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 1.5rem; }
+          .painel-resumo-card { padding: 10px 12px; }
+          .painel-resumo-rotulo { font-size: 0.72rem; margin-bottom: 0.25rem; }
+          .painel-resumo-valor { font-size: 1.05rem; }
+          .painel-busca-filtros { gap: 6px; margin-bottom: 10px; }
+          .painel-busca-input { flex: 1 1 100%; padding: 8px 10px; font-size: 0.85rem; }
+          .painel-status-btn { padding: 5px 10px; font-size: 0.76rem; }
+          .painel-orcamento-item { gap: 8px; padding: 10px 12px; }
+          .painel-orcamento-info { min-width: auto; }
+          .painel-orcamento-info-cliente { font-size: 0.95rem; }
+          .painel-orcamento-info-servico { font-size: 0.8rem; }
+          .painel-orcamento-valor { font-size: 0.92rem; }
+          .painel-orcamento-acoes { gap: 6px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .painel-orcamento-acoes button, .painel-orcamento-acoes a { padding: 7px 8px !important; font-size: 0.76rem !important; }
         }
         @media (max-width: 480px) { .painel-resumo { grid-template-columns: 1fr; } }
       `}</style>
@@ -301,7 +329,7 @@ export default function Painel() {
               fontSize: "2rem",
               fontWeight: "bold",
               color: "var(--text-primary)",
-              marginBottom: "2rem",
+              marginBottom: "1.5rem",
             }}
           >
             {
@@ -315,25 +343,8 @@ export default function Painel() {
           </h1>
 
           <section hidden={abaAtiva !== "orcamentos"}>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: "12px",
-                flexWrap: "wrap",
-                marginBottom: "2rem",
-              }}
-            >
-              <h2
-                style={{
-                  fontSize: "1.5rem",
-                  fontWeight: "bold",
-                  color: "var(--text-primary)",
-                }}
-              >
-                Orçamentos
-              </h2>
+            <div className="painel-titulo-acoes">
+              <h2>Orçamentos</h2>
               <button
                 className="button-primary"
                 onClick={() => setModalNovoAberto(true)}
@@ -374,15 +385,7 @@ export default function Painel() {
               </p>
             </div>
 
-            <div
-              style={{
-                display: "flex",
-                gap: "10px",
-                flexWrap: "wrap",
-                alignItems: "center",
-                marginBottom: "12px",
-              }}
-            >
+            <div className="painel-busca-filtros">
               <input
                 type="search"
                 placeholder="Buscar por cliente..."
@@ -391,15 +394,7 @@ export default function Painel() {
                   setBuscaCliente(e.target.value);
                   setPaginaAtual(1);
                 }}
-                style={{
-                  flex: "1",
-                  minWidth: "220px",
-                  backgroundColor: "var(--surface)",
-                  border: "1px solid var(--border-input)",
-                  borderRadius: "8px",
-                  padding: "9px 12px",
-                  color: "var(--text-primary)",
-                }}
+                className="painel-busca-input"
               />
               {["Todos", "Enviado", "Aprovado", "Pago"].map((status) => {
                 const statusValue = status.toLowerCase() as
@@ -415,17 +410,7 @@ export default function Painel() {
                       setFiltroStatus(statusValue);
                       setPaginaAtual(1);
                     }}
-                    style={{
-                      backgroundColor: isAtivo ? "#1d4ed8" : "var(--surface)",
-                      color: isAtivo ? "white" : "var(--text-primary)",
-                      border: "1px solid var(--border-input)",
-                      borderRadius: "20px",
-                      padding: "8px 16px",
-                      fontSize: "0.875rem",
-                      fontWeight: "500",
-                      cursor: "pointer",
-                      whiteSpace: "nowrap",
-                    }}
+                    className={`painel-status-btn ${isAtivo ? "ativo" : ""}`}
                   >
                     {status}
                   </button>
@@ -438,15 +423,7 @@ export default function Painel() {
                     setFiltroStatus("todos");
                     setPaginaAtual(1);
                   }}
-                  style={{
-                    backgroundColor: "transparent",
-                    color: "var(--text-secondary)",
-                    border: "none",
-                    fontSize: "0.875rem",
-                    cursor: "pointer",
-                    textDecoration: "underline",
-                    padding: "0",
-                  }}
+                  className="painel-limpar-btn"
                 >
                   Limpar filtros
                 </button>
@@ -491,44 +468,12 @@ export default function Painel() {
                       </div>
                     )}
                     {orcamentosExibidos.map((o) => (
-                      <div
-                        key={o.id}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                          gap: "16px",
-                          backgroundColor: "var(--surface)",
-                          border: "1px solid var(--border)",
-                          borderRadius: "12px",
-                          padding: "14px 16px",
-                          flexWrap: "wrap",
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            minWidth: "150px",
-                            flex: "1",
-                          }}
-                        >
-                          <p
-                            style={{
-                              fontWeight: "700",
-                              fontSize: "1rem",
-                              color: "var(--text-primary)",
-                              marginBottom: "0.25rem",
-                            }}
-                          >
+                      <div key={o.id} className="painel-orcamento-item">
+                        <div className="painel-orcamento-info">
+                          <p className="painel-orcamento-info-cliente">
                             {o.cliente}
                           </p>
-                          <p
-                            style={{
-                              color: "var(--text-secondary)",
-                              fontSize: "0.875rem",
-                            }}
-                          >
+                          <p className="painel-orcamento-info-servico">
                             {o.servico}
                           </p>
                         </div>
@@ -536,48 +481,28 @@ export default function Painel() {
                         <div
                           style={{
                             display: "flex",
-                            flexDirection: "column",
+                            justifyContent: "space-between",
                             alignItems: "center",
-                            gap: "0.5rem",
+                            gap: "8px",
                             flex: "0 0 auto",
+                            minWidth: "120px",
                           }}
                         >
-                          <p
-                            style={{
-                              fontSize: "1.25rem",
-                              fontWeight: "700",
-                              color: "var(--accent-primary)",
-                            }}
-                          >
+                          <p className="painel-orcamento-valor">
                             {formatarMoeda(o.valor)}
                           </p>
                           <StatusBadge status={o.status} />
                         </div>
 
-                        <div
-                          style={{
-                            display: "flex",
-                            gap: "8px",
-                            flexWrap: "wrap",
-                            flex: "0 0 auto",
-                            justifyContent: "flex-end",
-                          }}
-                        >
+                        <div className="painel-orcamento-acoes">
                           <button
                             className="button-secondary"
                             onClick={() => copiarLink(o)}
-                            style={{
-                              padding: "0.5rem 0.75rem",
-                              fontSize: "0.875rem",
-                              whiteSpace: "nowrap",
-                            }}
                           >
                             Copiar link
                           </button>
                           <a
                             style={{
-                              padding: "0.5rem 0.75rem",
-                              fontSize: "0.875rem",
                               backgroundColor: "var(--status-approved)",
                               color: "white",
                               borderRadius: "0.375rem",
@@ -596,11 +521,6 @@ export default function Painel() {
                           </a>
                           <button
                             onClick={() => carregar()}
-                            style={{
-                              padding: "0.5rem 0.75rem",
-                              fontSize: "0.875rem",
-                              whiteSpace: "nowrap",
-                            }}
                             className="button-secondary"
                           >
                             Atualizar
@@ -608,11 +528,6 @@ export default function Painel() {
                           {o.status !== "pago" && (
                             <button
                               onClick={() => marcarPago(o.id)}
-                              style={{
-                                padding: "0.5rem 0.75rem",
-                                fontSize: "0.875rem",
-                                whiteSpace: "nowrap",
-                              }}
                               className="button-secondary"
                             >
                               Marcar como pago
