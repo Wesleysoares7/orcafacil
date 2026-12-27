@@ -5,7 +5,8 @@ export type AbaPainel =
   | "orcamentos"
   | "clientes"
   | "relatorios"
-  | "configuracoes";
+  | "configuracoes"
+  | "master";
 
 type Props = {
   abaAtiva: AbaPainel;
@@ -13,6 +14,7 @@ type Props = {
   aoSair: () => void;
   iniciaisUsuario?: string;
   emailUsuario?: string;
+  ehAdmin?: boolean;
   children: ReactNode;
 };
 
@@ -67,6 +69,7 @@ export function MenuLateral({
   aoSair,
   iniciaisUsuario = "OF",
   emailUsuario,
+  ehAdmin = false,
   children,
 }: Props) {
   const [aberto, setAberto] = useState(false);
@@ -262,6 +265,34 @@ export function MenuLateral({
                 {item.titulo}
               </button>
             ))}
+            {ehAdmin && (
+              <>
+                <p className="painel-menu-rotulo" style={{ marginTop: "1rem" }}>Administração</p>
+                <button
+                  type="button"
+                  className={`painel-menu-item${abaAtiva === "master" ? " ativo" : ""}`}
+                  aria-current={abaAtiva === "master" ? "page" : undefined}
+                  onClick={() => selecionar("master")}
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="1" />
+                    <circle cx="19" cy="12" r="1" />
+                    <circle cx="5" cy="12" r="1" />
+                  </svg>
+                  Master
+                </button>
+              </>
+            )}
           </nav>
           <div>
             <p className="painel-menu-rotulo">Conta</p>

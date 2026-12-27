@@ -6,6 +6,7 @@ import { MenuLateral, type AbaPainel } from "./components/MenuLateral";
 import { StatusBadge } from "./components/StatusBadge";
 import { useToast } from "./components/ToastProvider";
 import { formatarMoeda, normalizarTelefoneWhatsApp } from "./utils/formato";
+import { Master } from "./Master";
 
 const WHATSAPP_SUPORTE = "5586981825254";
 const EMAIL_SUPORTE = ""; // Preencha quando tiver um e-mail de suporte
@@ -49,6 +50,7 @@ export default function Painel() {
   const toast = useToast();
   const [abaAtiva, setAbaAtiva] = useState<AbaPainel>("orcamentos");
   const [emailUsuario, setEmailUsuario] = useState("");
+  const [ehAdmin, setEhAdmin] = useState(false);
   const [lista, setLista] = useState<Orcamento[]>([]);
   const [chavePix, setChavePix] = useState("");
   const [recebedorNome, setRecebedorNome] = useState("");
@@ -84,9 +86,17 @@ export default function Painel() {
     }
   }
 
+  async function verificarAdmin() {
+    const { data, error } = await supabase.rpc("sou_admin");
+    if (!error && data) {
+      setEhAdmin(true);
+    }
+  }
+
   useEffect(() => {
     void carregar();
     void carregarStatusAcesso();
+    void verificarAdmin();
     void supabase.auth.getUser().then(({ data, error }) => {
       if (error) toast.erro(error.message);
       else setEmailUsuario(data.user?.email ?? "");
@@ -308,6 +318,7 @@ export default function Painel() {
       }}
       iniciaisUsuario={iniciaisUsuario}
       emailUsuario={emailUsuario}
+      ehAdmin={ehAdmin}
     >
       <main
         style={{
@@ -922,6 +933,8 @@ export default function Painel() {
               </button>
             </form>
           )}
+
+          {ehAdmin && abaAtiva === "master" && <Master />}
         </div>
       </main>
     </MenuLateral>
