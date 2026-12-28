@@ -26,6 +26,7 @@ type Orcamento = {
   pago_em: string | null;
   recebedor_nome: string;
   recebedor_cidade: string;
+  recebedor_endereco: string;
 };
 
 function precisaManutencao(o: Orcamento) {
@@ -59,6 +60,7 @@ export default function Painel() {
   const [chavePix, setChavePix] = useState("");
   const [recebedorNome, setRecebedorNome] = useState("");
   const [recebedorCidade, setRecebedorCidade] = useState("PARNAIBA");
+  const [recebedorEndereco, setRecebedorEndereco] = useState("");
   const [salvando, setSalvando] = useState(false);
   const [modalNovoAberto, setModalNovoAberto] = useState(false);
   const [paginaAtual, setPaginaAtual] = useState(1);
@@ -70,6 +72,7 @@ export default function Painel() {
   const [verPlanos, setVerPlanos] = useState(false);
   const [configInicialAberta, setConfigInicialAberta] = useState(false);
   const [etapaConfig, setEtapaConfig] = useState(1);
+  const [configEndereco, setConfigEndereco] = useState("");
   const [configNome, setConfigNome] = useState("");
   const [configCidade, setConfigCidade] = useState("PARNAIBA");
   const [configChavePix, setConfigChavePix] = useState("");
@@ -120,6 +123,7 @@ export default function Painel() {
       setRecebedorCidade(
         localStorage.getItem("recebedor_cidade") ?? "PARNAIBA",
       );
+      setRecebedorEndereco(localStorage.getItem("recebedor_endereco") ?? "");
       const onboardOk = localStorage.getItem("orcafacil_onboard_ok");
       if (onboardOk !== "1") {
         const chaveSalva = localStorage.getItem("chave_pix");
@@ -200,6 +204,7 @@ export default function Painel() {
       chave_pix: chavePix.trim(),
       recebedor_nome: recebedorNome.trim(),
       recebedor_cidade: recebedorCidade.trim(),
+      recebedor_endereco: recebedorEndereco.trim(),
       itens: itensValidos,
     };
     if (!dados.cliente || !dados.telefone || !dados.chave_pix) {
@@ -227,6 +232,7 @@ export default function Painel() {
       localStorage.setItem("chave_pix", dados.chave_pix);
       localStorage.setItem("recebedor_nome", dados.recebedor_nome);
       localStorage.setItem("recebedor_cidade", dados.recebedor_cidade);
+      localStorage.setItem("recebedor_endereco", dados.recebedor_endereco);
     } catch {
       toast.erro("Orçamento salvo, mas não foi possível guardar os dados.");
     }
@@ -234,6 +240,7 @@ export default function Painel() {
     setChavePix(dados.chave_pix);
     setRecebedorNome(dados.recebedor_nome);
     setRecebedorCidade(dados.recebedor_cidade);
+    setRecebedorEndereco(dados.recebedor_endereco);
     setItensForm([{ descricao: "", quantidade: 1, valor_unitario: 0 }]);
     toast.sucesso("Orçamento criado com sucesso!");
     setModalNovoAberto(false);
@@ -283,13 +290,16 @@ export default function Painel() {
     const pix = String(campos.get("chave_pix") ?? "").trim();
     const nome = String(campos.get("recebedor_nome") ?? "").trim();
     const cidade = String(campos.get("recebedor_cidade") ?? "").trim();
+    const endereco = String(campos.get("recebedor_endereco") ?? "").trim();
     try {
       localStorage.setItem("chave_pix", pix);
       localStorage.setItem("recebedor_nome", nome);
       localStorage.setItem("recebedor_cidade", cidade);
+      localStorage.setItem("recebedor_endereco", endereco);
       setChavePix(pix);
       setRecebedorNome(nome);
       setRecebedorCidade(cidade);
+      setRecebedorEndereco(endereco);
       toast.sucesso("Configurações salvas com sucesso!");
     } catch {
       toast.erro("Não foi possível salvar as configurações.");
@@ -952,6 +962,15 @@ export default function Painel() {
                       value={recebedorCidade}
                       onChange={(e) => setRecebedorCidade(e.target.value)}
                     />
+                    <CampoTexto
+                      label="Endereço"
+                      name="recebedor_endereco"
+                      placeholder="Endereço (máx. 120) - opcional"
+                      aria-label="Endereço do recebedor"
+                      maxLength={120}
+                      value={recebedorEndereco}
+                      onChange={(e) => setRecebedorEndereco(e.target.value)}
+                    />
 
                     <div style={{ gridColumn: "1 / -1", marginTop: "1rem" }}>
                       <h3
@@ -1365,6 +1384,39 @@ export default function Painel() {
                     </div>
                   )}
 
+                  {etapaConfig === 4 && (
+                    <div style={{ marginBottom: "1.5rem" }}>
+                      <label
+                        style={{
+                          display: "block",
+                          fontSize: "0.875rem",
+                          fontWeight: "500",
+                          marginBottom: "0.5rem",
+                          color: "var(--text-primary)",
+                        }}
+                      >
+                        Endereço (opcional)
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={120}
+                        placeholder="Seu endereço"
+                        value={configEndereco}
+                        onChange={(e) => setConfigEndereco(e.target.value)}
+                        style={{
+                          width: "100%",
+                          padding: "0.75rem",
+                          borderRadius: "8px",
+                          border: "1px solid var(--border-input)",
+                          backgroundColor: "var(--bg-light)",
+                          color: "var(--text-primary)",
+                          fontSize: "0.875rem",
+                          boxSizing: "border-box",
+                        }}
+                      />
+                    </div>
+                  )}
+
                   <div
                     style={{
                       display: "flex",
@@ -1417,7 +1469,7 @@ export default function Painel() {
                     <button
                       type="button"
                       onClick={() => {
-                        if (etapaConfig < 3) {
+                        if (etapaConfig < 4) {
                           setEtapaConfig(etapaConfig + 1);
                         } else {
                           try {
@@ -1436,22 +1488,29 @@ export default function Painel() {
                                 "chave_pix",
                                 configChavePix.trim(),
                               );
+                            if (configEndereco.trim())
+                              localStorage.setItem(
+                                "recebedor_endereco",
+                                configEndereco.trim(),
+                              );
                           } catch {}
                           setChavePix(configChavePix.trim());
                           setRecebedorNome(configNome.trim());
                           setRecebedorCidade(configCidade.trim());
+                          setRecebedorEndereco(configEndereco.trim());
                           localStorage.setItem("orcafacil_onboard_ok", "1");
                           setConfigInicialAberta(false);
                           setEtapaConfig(1);
                           setConfigNome("");
                           setConfigCidade("PARNAIBA");
                           setConfigChavePix("");
+                          setConfigEndereco("");
                         }
                       }}
                       className="button-primary"
                       style={{ padding: "0.75rem 1.5rem" }}
                     >
-                      {etapaConfig < 3 ? "Próximo" : "Concluir"}
+                      {etapaConfig < 4 ? "Próximo" : "Concluir"}
                     </button>
                   </div>
                 </div>
@@ -1524,6 +1583,12 @@ export default function Painel() {
                   name="recebedor_cidade"
                   maxLength={15}
                   defaultValue={recebedorCidade}
+                />
+                <CampoTexto
+                  label="Endereço"
+                  name="recebedor_endereco"
+                  maxLength={120}
+                  defaultValue={recebedorEndereco}
                 />
                 <button type="submit" className="button-primary">
                   Salvar configurações

@@ -17,6 +17,7 @@ type Dados = {
   chave_pix: string;
   recebedor_nome: string;
   recebedor_cidade: string;
+  recebedor_endereco: string;
   id?: string;
   itens?: ItemOrcamento[] | null;
 };
@@ -164,6 +165,7 @@ export default function Publico({ id }: { id: string }) {
 
         <div className="orcamento-cabecalho">
           <h1>{o.recebedor_nome}</h1>
+          {o.recebedor_endereco && <p>{o.recebedor_endereco}</p>}
           <p>{o.recebedor_cidade}</p>
           <div className="orcamento-codigo">{codigoCurto}</div>
         </div>
