@@ -109,7 +109,7 @@ export default function Publico({ id }: { id: string }) {
   if (carregando)
     return (
       <p style={{ padding: "1rem", color: "var(--text-secondary)" }}>
-        Carregando orçamento.
+        Carregando orçamento...
       </p>
     );
   if (erro)
