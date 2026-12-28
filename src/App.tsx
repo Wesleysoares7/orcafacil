@@ -6,6 +6,7 @@ import { useToast } from "./components/ToastProvider";
 import Login from "./Login";
 import Painel from "./Painel";
 import Publico from "./Publico";
+import { Planos } from "./Planos";
 
 export default function App() {
   const toast = useToast();
@@ -15,6 +16,7 @@ export default function App() {
   const [confirmarSenha, setConfirmarSenha] = useState("");
   const [salvandoSenha, setSalvandoSenha] = useState(false);
   const id = new URLSearchParams(location.search).get("o");
+  const verPlanos = new URLSearchParams(location.search).get("planos") === "1";
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((evento, s) => {
@@ -66,6 +68,7 @@ export default function App() {
     );
   }
 
+  if (verPlanos) return <Planos />;
   if (id) return <Publico id={id} />;
   return sessao ? <Painel /> : <Login />;
 }
