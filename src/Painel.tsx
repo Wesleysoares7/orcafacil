@@ -408,22 +408,11 @@ export default function Painel() {
           .painel-titulo-acoes { flex-direction: row; gap: 10px; }
           .painel-titulo-acoes h2 { font-size: 1.25rem; }
           .painel-titulo-acoes .button-primary { padding: 8px 12px; font-size: 0.82rem; }
-          .painel-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 1.5rem; }
-          .painel-resumo-card { padding: 10px 12px; }
-          .painel-resumo-rotulo { font-size: 0.72rem; margin-bottom: 0.25rem; }
-          .painel-resumo-valor { font-size: 1.05rem; }
           .painel-busca-filtros { gap: 6px; margin-bottom: 10px; }
           .painel-busca-input { flex: 1 1 100%; padding: 8px 10px; font-size: 0.85rem; }
           .painel-status-btn { padding: 5px 10px; font-size: 0.76rem; }
-          .painel-orcamento-item { gap: 8px; padding: 10px 12px; }
-          .painel-orcamento-info { min-width: auto; }
-          .painel-orcamento-info-cliente { font-size: 0.95rem; }
-          .painel-orcamento-info-servico { font-size: 0.8rem; }
-          .painel-orcamento-valor { font-size: 0.92rem; }
-          .painel-orcamento-acoes { gap: 6px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-          .painel-orcamento-acoes button, .painel-orcamento-acoes a { padding: 7px 8px !important; font-size: 0.76rem !important; }
         }
-        @media (max-width: 480px) { .painel-resumo { grid-template-columns: 1fr; } }
+        @media (max-width: 480px) { }
       `}</style>
         {!verPlanos && (
           <div style={{ maxWidth: "960px", margin: "0 auto" }}>
@@ -617,13 +606,7 @@ export default function Painel() {
                 )}
               </div>
 
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "10px",
-                }}
-              >
+              <div className="painel-orcamento-lista">
                 {(() => {
                   const totalPaginas = Math.max(
                     1,
@@ -640,10 +623,8 @@ export default function Painel() {
                     <>
                       {orcamentosExibidos.length === 0 && lista.length > 0 && (
                         <div
+                          className="painel-glass"
                           style={{
-                            backgroundColor: "var(--surface)",
-                            border: "1px solid var(--border)",
-                            borderRadius: "12px",
                             padding: "32px 16px",
                             textAlign: "center",
                           }}
@@ -652,6 +633,7 @@ export default function Painel() {
                             style={{
                               color: "var(--text-secondary)",
                               fontSize: "0.95rem",
+                              margin: 0,
                             }}
                           >
                             Nenhum orçamento corresponde aos filtros atuais.
@@ -661,24 +643,15 @@ export default function Painel() {
                       {orcamentosExibidos.map((o) => (
                         <div key={o.id} className="painel-orcamento-item">
                           <div className="painel-orcamento-info">
-                            <p className="painel-orcamento-info-cliente">
+                            <p className="painel-orcamento-cliente">
                               {o.cliente}
                             </p>
-                            <p className="painel-orcamento-info-servico">
+                            <p className="painel-orcamento-servico">
                               {o.servico}
                             </p>
                           </div>
 
-                          <div
-                            style={{
-                              display: "flex",
-                              justifyContent: "space-between",
-                              alignItems: "center",
-                              gap: "8px",
-                              flex: "0 0 auto",
-                              minWidth: "120px",
-                            }}
-                          >
+                          <div className="painel-orcamento-valor-status">
                             <p className="painel-orcamento-valor">
                               {formatarMoeda(o.valor)}
                             </p>
@@ -688,23 +661,13 @@ export default function Painel() {
                           <div className="painel-orcamento-acoes">
                             <button
                               type="button"
-                              className="button-secondary"
+                              className="painel-orcamento-btn painel-orcamento-btn-secondary"
                               onClick={() => copiarLink(o)}
                             >
                               Copiar link
                             </button>
                             <a
-                              style={{
-                                backgroundColor: "var(--status-approved)",
-                                color: "white",
-                                borderRadius: "0.375rem",
-                                textAlign: "center",
-                                textDecoration: "none",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                whiteSpace: "nowrap",
-                              }}
+                              className="painel-orcamento-btn painel-orcamento-btn-whatsapp"
                               href={linkWhatsApp(o)}
                               target="_blank"
                               rel="noopener noreferrer"
@@ -714,7 +677,7 @@ export default function Painel() {
                             <button
                               type="button"
                               onClick={() => carregar()}
-                              className="button-secondary"
+                              className="painel-orcamento-btn painel-orcamento-btn-secondary"
                             >
                               Atualizar
                             </button>
@@ -722,7 +685,7 @@ export default function Painel() {
                               <button
                                 type="button"
                                 onClick={() => marcarPago(o.id)}
-                                className="button-secondary"
+                                className="painel-orcamento-btn painel-orcamento-btn-secondary"
                                 disabled={acesso?.pode_usar === false}
                               >
                                 Marcar como pago
