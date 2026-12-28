@@ -164,10 +164,22 @@ export default function Publico({ id }: { id: string }) {
         </div>
 
         <div className="orcamento-cabecalho">
-          <h1>{o.recebedor_nome}</h1>
-          {o.recebedor_endereco && <p>{o.recebedor_endereco}</p>}
-          <p>{o.recebedor_cidade}</p>
-          <div className="orcamento-codigo">{codigoCurto}</div>
+          <div>
+            <h1>{o.recebedor_nome}</h1>
+            {o.recebedor_endereco && <p>{o.recebedor_endereco}</p>}
+            <p>{o.recebedor_cidade}</p>
+            <div className="orcamento-codigo">{codigoCurto}</div>
+          </div>
+          <div style={{ textAlign: "right" }}>
+            <div style={{ fontSize: "11pt", fontWeight: "bold", color: "#001f3f", marginBottom: "4px" }}>ORÇAMENTO</div>
+            <div style={{ fontSize: "10pt", color: "#001f3f" }}>Código: {codigoCurto}</div>
+            {o.valido_ate && (
+              <div style={{ fontSize: "10pt", color: "#001f3f" }}>Válido até: {o.valido_ate.split("-").reverse().join("/")}</div>
+            )}
+            <div style={{ fontSize: "10pt", color: "#001f3f", marginTop: "4px" }}>
+              <StatusBadge status={o.status} />
+            </div>
+          </div>
         </div>
 
         <div className="orcamento-info">
@@ -182,20 +194,6 @@ export default function Publico({ id }: { id: string }) {
           <div className="orcamento-info-item">
             <span className="orcamento-info-label">Prazo</span>
             <p className="orcamento-info-valor">{o.prazo_dias} dias</p>
-          </div>
-          {o.valido_ate && (
-            <div className="orcamento-info-item">
-              <span className="orcamento-info-label">Válido até</span>
-              <p className="orcamento-info-valor">
-                {o.valido_ate.split("-").reverse().join("/")}
-              </p>
-            </div>
-          )}
-          <div className="orcamento-info-item">
-            <span className="orcamento-info-label">Status</span>
-            <div style={{ marginTop: "0.25rem" }}>
-              <StatusBadge status={o.status} />
-            </div>
           </div>
         </div>
 
