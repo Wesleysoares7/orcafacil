@@ -20,6 +20,11 @@
   color-scheme: light;
 }
 
+/* Ocultar segunda coluna do cabeçalho na tela */
+.orcamento-cabecalho > div:last-child {
+  display: none;
+}
+
 /* Barra de ações */
 .orcamento-acoes {
   display: flex;
@@ -325,6 +330,11 @@
 
 /* Impressão e PDF */
 @media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
   body {
     background-color: white;
     margin: 0;
@@ -333,8 +343,9 @@
 
   .orcamento-documento {
     min-height: auto;
-    padding: 0;
+    padding: 12mm;
     background-color: white;
+    display: block;
   }
 
   .orcamento-container {
@@ -344,57 +355,339 @@
     box-shadow: none;
     page-break-inside: avoid;
     break-inside: avoid;
+    padding: 0;
+    overflow: visible;
   }
 
-  /* Ocultar barra de ações na impressão */
-  .orcamento-acoes {
-    display: none;
-  }
-
-  /* Cores e estilos para impressão */
-  .orcamento-cabecalho {
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-  }
-
-  .orcamento-tabela th {
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-  }
-
-  .orcamento-total-bloco {
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-  }
-
-  /* Evitar quebras nas linhas da tabela */
-  .orcamento-tabela tbody tr {
-    page-break-inside: avoid;
-    break-inside: avoid;
-  }
-
-  /* Evitar quebra no total */
-  .orcamento-total {
-    page-break-inside: avoid;
-    break-inside: avoid;
-  }
-
-  /* Garantir que o Pix fica visível no PDF */
-  .orcamento-pix-codigo,
-  .orcamento-pix-chave {
-    display: block;
-    visibility: visible;
-  }
-
-  /* Ocultar toasts e elementos não imprimíveis */
+  /* Ocultar barra de ações, botões e toasts */
+  .orcamento-acoes,
   .toast,
-  .toast-container {
+  .toast-container,
+  button,
+  .button-primary {
     display: none !important;
   }
 
-  /* Ajuste de margens para A4 */
-  @page {
-    size: A4;
-    margin: 1cm;
+  /* ===== CABEÇALHO A4 ===== */
+  .orcamento-cabecalho {
+    background: white;
+    color: #001f3f;
+    padding: 0 0 12px 0;
+    border-bottom: 2px solid #001f3f;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: flex-start;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    margin-bottom: 12px;
+  }
+
+  .orcamento-cabecalho h1 {
+    font-size: 18pt;
+    font-weight: bold;
+    margin: 0 0 2px 0;
+    color: #001f3f;
+  }
+
+  .orcamento-cabecalho p {
+    font-size: 10pt;
+    margin: 0;
+    color: #001f3f;
+    line-height: 1.3;
+  }
+
+  .orcamento-codigo {
+    font-size: 12pt;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    margin: 2px 0 0 0;
+    color: #001f3f;
+  }
+
+  /* Bloco compacto Cliente/Serviço/Prazo */
+  .orcamento-info {
+    background-color: #f5f7fa;
+    border: 1px solid #e0e6f2;
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Badges na impressão */
+  .badge {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .badge-sent {
+    background-color: #fef3c7;
+    color: #92400e;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 8pt;
+  }
+
+  .badge-approved {
+    background-color: #dcfce7;
+    color: #15803d;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 8pt;
+  }
+
+  .badge-paid {
+    background-color: #dbeafe;
+    color: #0c4a6e;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 8pt;
+  }
+
+  .orcamento-info-item {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .orcamento-info-label {
+    font-size: 8pt;
+    color: #001f3f;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .orcamento-info-valor {
+    font-size: 10pt;
+    font-weight: 600;
+    color: #001f3f;
+    margin: 0;
+  }
+
+  /* Descrição do serviço */
+  .orcamento-observacoes {
+    padding: 0;
+    margin: 12px 0;
+    font-size: 10pt;
+    color: #333;
+    line-height: 1.4;
+    border: none;
+  }
+
+  .orcamento-observacoes::before {
+    content: "Descrição";
+    display: block;
+    font-weight: 600;
+    color: #001f3f;
+    margin-bottom: 4px;
+    font-size: 9pt;
+  }
+
+  /* Tabela compacta */
+  .orcamento-tabela-wrapper {
+    padding: 0;
+    margin: 12px 0;
+    border: none;
+    overflow: visible;
+  }
+
+  .orcamento-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10pt;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .orcamento-tabela thead {
+    border: none;
+  }
+
+  .orcamento-tabela th {
+    text-align: left;
+    padding: 6px 4px;
+    font-size: 9pt;
+    font-weight: 600;
+    color: white;
+    background-color: #7fb3d5;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .orcamento-tabela th:nth-child(3),
+  .orcamento-tabela th:nth-child(4),
+  .orcamento-tabela th:nth-child(5) {
+    text-align: right;
+  }
+
+  .orcamento-tabela td {
+    padding: 5px 4px;
+    color: #333;
+    border-bottom: 1px solid #e8e8e8;
+  }
+
+  .orcamento-tabela td:nth-child(3),
+  .orcamento-tabela td:nth-child(4),
+  .orcamento-tabela td:nth-child(5) {
+    text-align: right;
+  }
+
+  .orcamento-tabela tbody tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .orcamento-tabela tbody tr:last-child td {
+    border-bottom: 1px solid #e8e8e8;
+  }
+
+  /* Total geral - faixa à direita */
+  .orcamento-total {
+    padding: 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0;
+    align-items: center;
+    margin: 12px 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .orcamento-total-bloco {
+    background: white;
+    color: #001f3f;
+    border-radius: 0;
+    padding: 8px 12px;
+    text-align: right;
+    min-width: fit-content;
+    border-top: 2px solid #001f3f;
+    border-bottom: 2px solid #001f3f;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .orcamento-total-label {
+    font-size: 9pt;
+    text-transform: uppercase;
+    margin: 0 0 2px 0;
+    color: #001f3f;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .orcamento-total-valor {
+    font-size: 14pt;
+    font-weight: bold;
+    margin: 0;
+    color: #001f3f;
+  }
+
+  /* Alerta */
+  .orcamento-alerta {
+    background-color: #fff5f5;
+    border: 1px solid #feb2b2;
+    margin: 12px 0;
+    border-radius: 0;
+    padding: 6px 8px;
+    color: #c53030;
+    font-size: 9pt;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Bloco Pix - compacto */
+  .orcamento-pix {
+    padding: 0;
+    display: block;
+    margin: 12px 0;
+  }
+
+  .orcamento-pix > div {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 8px;
+  }
+
+  .orcamento-pix-titulo {
+    font-size: 9pt;
+    font-weight: 600;
+    margin: 0 0 4px 0;
+    color: #001f3f;
+  }
+
+  .orcamento-pix-codigo {
+    background-color: white;
+    border: 1px solid #e0e6f2;
+    border-radius: 0;
+    padding: 6px 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+    margin-bottom: 0;
+    color: #001f3f;
+    line-height: 1.4;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .orcamento-pix-bloco {
+    background-color: white;
+    border: 1px solid #e0e6f2;
+    border-radius: 0;
+    padding: 6px 8px;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .orcamento-pix-chave {
+    font-size: 9pt;
+    font-weight: 600;
+    color: #001f3f;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+    margin: 2px 0 0 0;
+  }
+
+  /* Confirmação de pagamento */
+  .orcamento-pago {
+    padding: 0;
+    margin: 12px 0;
+  }
+
+  .orcamento-pago-box {
+    background-color: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: 0;
+    padding: 6px 8px;
+    text-align: center;
+    color: #15803d;
+    font-weight: 500;
+    font-size: 10pt;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Rodapé discreto */
+  .orcamento-container::after {
+    content: "Orçamento gerado pelo OrçaFácil";
+    display: block;
+    text-align: center;
+    font-size: 8pt;
+    color: #999;
+    margin-top: 16px;
+    padding-top: 8px;
+    border-top: 1px solid #e8e8e8;
   }
 }
