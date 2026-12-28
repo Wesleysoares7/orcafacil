@@ -55,8 +55,7 @@ function calcularCRC16CCITT(dados: string): string {
   for (let i = 0; i < bytes.length; i++) {
     crc ^= bytes[i] << 8;
     for (let j = 0; j < 8; j++) {
-      crc = (crc << 1) & 0xffff;
-      if (crc & 0x10000) crc ^= polinomio;
+      crc = crc & 0x8000 ? ((crc << 1) ^ polinomio) & 0xffff : (crc << 1) & 0xffff;
     }
   }
   
@@ -97,4 +96,3 @@ export function gerarPixCopiaECola({
   const crc = calcularCRC16CCITT(payload);
   return payload + crc;
 }
-

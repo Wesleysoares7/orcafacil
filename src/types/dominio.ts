@@ -17,3 +17,9 @@ export type StatusAcessoUsuario = {
   plano_ativo: boolean;
   dias_restantes: number;
 };
+
+export type ItemOrcamento = {
+  descricao: string;
+  quantidade: number;
+  valor_unitario: number;
+};

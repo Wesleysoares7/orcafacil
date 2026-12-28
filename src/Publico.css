@@ -1,0 +1,400 @@
+/* Documento de orçamento - estilos de impressão e layout */
+
+.orcamento-documento {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: var(--bg-light);
+}
+
+.orcamento-container {
+  max-width: 820px;
+  width: 100%;
+  background-color: white;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  color-scheme: light;
+}
+
+/* Barra de ações */
+.orcamento-acoes {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem;
+  background-color: white;
+  border-bottom: 1px solid #e2e8f0;
+  flex-wrap: wrap;
+}
+
+.orcamento-acoes button {
+  flex: 1;
+  min-width: 150px;
+}
+
+/* Cabeçalho com dados do prestador */
+.orcamento-cabecalho {
+  background: linear-gradient(135deg, #1e3a8a, #2563eb);
+  color: white;
+  padding: 2rem;
+  text-align: center;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.orcamento-cabecalho h1 {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin: 0;
+}
+
+.orcamento-cabecalho p {
+  font-size: 0.875rem;
+  margin: 0;
+  opacity: 0.9;
+}
+
+.orcamento-codigo {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-top: 0.5rem;
+}
+
+/* Bloco de informações principais */
+.orcamento-info {
+  padding: 2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+}
+
+.orcamento-info-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.orcamento-info-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.orcamento-info-valor {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+/* Observações */
+.orcamento-observacoes {
+  padding: 0 2rem 1rem 2rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 1.5rem;
+}
+
+/* Tabela de itens */
+.orcamento-tabela-wrapper {
+  padding: 0 2rem;
+  margin-bottom: 1.5rem;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 1.5rem;
+  overflow-x: auto;
+}
+
+.orcamento-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.orcamento-tabela thead {
+  border-bottom: 2px solid #1e3a8a;
+}
+
+.orcamento-tabela th {
+  text-align: left;
+  padding: 0.75rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: white;
+  background-color: #1e3a8a;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.orcamento-tabela th:nth-child(3),
+.orcamento-tabela th:nth-child(4),
+.orcamento-tabela th:nth-child(5) {
+  text-align: right;
+}
+
+.orcamento-tabela td {
+  padding: 0.75rem 0.5rem;
+  color: var(--text-primary);
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.orcamento-tabela td:nth-child(3),
+.orcamento-tabela td:nth-child(4),
+.orcamento-tabela td:nth-child(5) {
+  text-align: right;
+}
+
+.orcamento-tabela tbody tr:last-child td {
+  border-bottom: 2px solid #e2e8f0;
+}
+
+/* Total geral */
+.orcamento-total {
+  padding: 0 2rem 2rem 2rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2rem;
+  align-items: flex-end;
+}
+
+.orcamento-total-bloco {
+  background: linear-gradient(135deg, #1d4ed8, #1e40af);
+  color: white;
+  border-radius: 10px;
+  padding: 1.5rem;
+  text-align: right;
+  min-width: fit-content;
+}
+
+.orcamento-total-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  margin: 0 0 0.5rem 0;
+  opacity: 0.9;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+
+.orcamento-total-valor {
+  font-size: 2rem;
+  font-weight: bold;
+  margin: 0;
+}
+
+/* Alerta de vencimento */
+.orcamento-alerta {
+  background-color: #fee2e2;
+  border: 1px solid #fca5a5;
+  margin: 0 2rem 1rem 2rem;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  color: #dc2626;
+  font-size: 0.875rem;
+}
+
+/* Bloco Pix */
+.orcamento-pix {
+  padding: 0 2rem 2rem 2rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.orcamento-pix-titulo {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.orcamento-pix-codigo {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 1rem;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  margin-bottom: 0.75rem;
+  color: var(--text-primary);
+  line-height: 1.6;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.orcamento-pix-bloco {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 1rem;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.orcamento-pix-chave {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  margin-bottom: 0.75rem;
+  margin: 0.5rem 0 0.75rem 0;
+}
+
+/* Confirmação de pagamento */
+.orcamento-pago {
+  padding: 0 2rem 2rem 2rem;
+}
+
+.orcamento-pago-box {
+  background-color: #ecfdf5;
+  border: 1px solid #86efac;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  text-align: center;
+  color: #15803d;
+  font-weight: 500;
+}
+
+/* Responsividade */
+@media (max-width: 640px) {
+  .orcamento-documento {
+    padding: 0.5rem;
+  }
+
+  .orcamento-container {
+    border-radius: 8px;
+  }
+
+  .orcamento-cabecalho {
+    padding: 1.5rem;
+  }
+
+  .orcamento-cabecalho h1 {
+    font-size: 1.25rem;
+  }
+
+  .orcamento-info {
+    padding: 1.5rem;
+    gap: 1rem;
+  }
+
+  .orcamento-tabela-wrapper {
+    padding: 0 1rem;
+  }
+
+  .orcamento-total {
+    padding: 0 1rem 1.5rem 1rem;
+    gap: 1rem;
+  }
+
+  .orcamento-pix {
+    padding: 0 1rem 1.5rem 1rem;
+  }
+
+  .orcamento-alerta {
+    margin: 0 1rem 1rem 1rem;
+  }
+
+  .orcamento-pago {
+    padding: 0 1rem 1.5rem 1rem;
+  }
+
+  .orcamento-tabela th,
+  .orcamento-tabela td {
+    padding: 0.5rem 0.25rem;
+    font-size: 0.75rem;
+  }
+
+  .orcamento-acoes {
+    flex-direction: column;
+  }
+
+  .orcamento-acoes button {
+    min-width: unset;
+  }
+}
+
+/* Impressão e PDF */
+@media print {
+  body {
+    background-color: white;
+    margin: 0;
+    padding: 0;
+  }
+
+  .orcamento-documento {
+    min-height: auto;
+    padding: 0;
+    background-color: white;
+  }
+
+  .orcamento-container {
+    max-width: 100%;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* Ocultar barra de ações na impressão */
+  .orcamento-acoes {
+    display: none;
+  }
+
+  /* Cores e estilos para impressão */
+  .orcamento-cabecalho {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .orcamento-tabela th {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .orcamento-total-bloco {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Evitar quebras nas linhas da tabela */
+  .orcamento-tabela tbody tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* Evitar quebra no total */
+  .orcamento-total {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* Garantir que o Pix fica visível no PDF */
+  .orcamento-pix-codigo,
+  .orcamento-pix-chave {
+    display: block;
+    visibility: visible;
+  }
+
+  /* Ocultar toasts e elementos não imprimíveis */
+  .toast,
+  .toast-container {
+    display: none !important;
+  }
+
+  /* Ajuste de margens para A4 */
+  @page {
+    size: A4;
+    margin: 1cm;
+  }
+}
