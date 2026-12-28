@@ -90,42 +90,17 @@ export function MenuLateral({
   }
 
   return (
-    <div className="painel-shell">
+    <div className="painel-menu-container" style={{ minHeight: "100vh", backgroundColor: "var(--bg-light)" }}>
       <style>{`
         .painel-shell { min-height: 100vh; background: var(--bg-light); }
-        .painel-topo { height: 60px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; position: relative; z-index: 20; }
-        .painel-marca, .painel-usuario { display: flex; align-items: center; gap: 12px; }
-        .painel-marca { font-size: 18px; font-weight: 700; color: var(--text-primary); }
-        .painel-mascote { width: 34px; height: 30px; position: relative; }
-        .painel-mascote svg { position: absolute; top: 0; left: 0; transform: scale(.55); transform-origin: top left; }
-        .painel-sino { color: var(--text-secondary); }
-        .painel-avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #1d4ed8; color: #fff; font-size: 13px; font-weight: 700; }
         .painel-corpo { display: flex; min-height: calc(100vh - 60px); }
-        .painel-sidebar { width: 232px; flex: 0 0 232px; min-height: calc(100vh - 60px); border-right: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; justify-content: space-between; padding: 24px 12px; }
-        .painel-menu-rotulo { color: var(--text-secondary); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin: 0 12px 10px; }
-        .painel-shell .painel-menu-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; border: 0; border-left: 3px solid transparent; border-radius: 6px; background: transparent; color: var(--text-secondary); box-shadow: none; text-align: left; font-size: 14px; }
-        .painel-shell .painel-menu-item:hover { background: var(--surface-soft); box-shadow: none; }
-        .painel-shell .painel-menu-item.ativo { background: #eff6ff; border-left-color: #1d4ed8; color: #1d4ed8; }
-        html[data-theme="dark"] .painel-shell .painel-menu-item.ativo { background: var(--surface-soft); border-left-color: #3b82f6; color: #60a5fa; }
         .painel-conteudo { flex: 1; min-width: 0; }
-        .painel-shell .painel-hamburguer { display: none; background: transparent; color: var(--border-input); box-shadow: none; padding: 6px; }
-        .painel-backdrop { display: none; }
-        .painel-botao-tema { width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid var(--border-input); background: var(--surface-soft); cursor: pointer; }
-        .painel-botao-tema:hover { opacity: 0.7; }
-        @media (max-width: 768px) {
-          .painel-topo { padding: 0 16px; }
-          .painel-shell .painel-hamburguer { display: inline-flex; }
-          .painel-marca { gap: 8px; }
-          .painel-sidebar { position: fixed; top: 60px; bottom: 0; left: 0; z-index: 30; min-height: 0; transform: translateX(-100%); visibility: hidden; transition: transform .2s ease, visibility .2s; }
-          .painel-sidebar.aberto { transform: translateX(0); visibility: visible; }
-          .painel-shell .painel-backdrop { display: block; position: fixed; inset: 60px 0 0; z-index: 25; background: rgba(15, 23, 42, .5); border: 0; border-radius: 0; box-shadow: none; }
-        }
       `}</style>
-      <header className="painel-topo">
-        <div className="painel-marca">
+      <header className="painel-menu-topo painel-topo">
+        <div className="painel-menu-marca painel-marca">
           <button
             type="button"
-            className="painel-hamburguer"
+            className="painel-menu-hamburguer painel-hamburguer"
             aria-label={aberto ? "Fechar menu" : "Abrir menu"}
             aria-expanded={aberto}
             aria-controls="painel-navegacao"
@@ -146,31 +121,18 @@ export function MenuLateral({
               />
             </svg>
           </button>
-          <span className="painel-mascote">
+          <span className="painel-menu-mascote painel-mascote">
             <MascoteOrcaFacil escondendoSenha={false} />
           </span>
           <span>OrçaFácil</span>
         </div>
-        <div className="painel-usuario">
+        <div className="painel-menu-usuario painel-usuario">
           <button
             type="button"
             onClick={alternarTema}
             aria-label={temaEscuro ? "Ativar tema claro" : "Ativar tema escuro"}
             title={temaEscuro ? "Tema claro" : "Tema escuro"}
-            style={{
-              width: "36px",
-              height: "36px",
-              padding: 0,
-              flexShrink: 0,
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              borderRadius: "8px",
-              border: "1px solid var(--border-input)",
-              background: "var(--surface-soft)",
-              color: temaEscuro ? "#fbbf24" : "#334155",
-              cursor: "pointer",
-            }}
+            className="painel-menu-btn-tema"
           >
             <svg
               width="20"
@@ -208,7 +170,7 @@ export function MenuLateral({
           </button>
 
           <svg
-            className="painel-sino"
+            className="painel-menu-sino"
             width="20"
             height="20"
             viewBox="0 0 24 24"
@@ -221,23 +183,23 @@ export function MenuLateral({
           >
             <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
           </svg>
-          <span className="painel-avatar" title={emailUsuario}>
+          <span className="painel-menu-avatar" title={emailUsuario}>
             {iniciaisUsuario}
           </span>
         </div>
       </header>
-      <div className="painel-corpo">
+      <div className="painel-menu-corpo painel-corpo">
         {aberto && (
           <button
             type="button"
-            className="painel-backdrop"
+            className="painel-menu-backdrop painel-backdrop"
             aria-label="Fechar menu"
             onClick={() => setAberto(false)}
           />
         )}
         <aside
           id="painel-navegacao"
-          className={`painel-sidebar${aberto ? " aberto" : ""}`}
+          className={`painel-menu-sidebar painel-sidebar${aberto ? " aberto" : ""}`}
         >
           <nav aria-label="Navegação do painel">
             <p className="painel-menu-rotulo">Operação</p>
