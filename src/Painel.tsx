@@ -8,6 +8,7 @@ import { useToast } from "./components/ToastProvider";
 import { formatarMoeda, normalizarTelefoneWhatsApp } from "./utils/formato";
 import { Master } from "./Master";
 import { WHATSAPP_SUPORTE, EMAIL_SUPORTE } from "./config";
+import { Planos } from "./Planos";
 import type { StatusOrcamento, StatusAcessoUsuario } from "./types/dominio";
 
 type Orcamento = {
@@ -62,6 +63,7 @@ export default function Painel() {
     "todos" | "enviado" | "aprovado" | "pago"
   >("todos");
   const [acesso, setAcesso] = useState<StatusAcessoUsuario | null>(null);
+  const [verPlanos, setVerPlanos] = useState(false);
 
   async function carregar() {
     const { data, error } = await supabase
@@ -311,7 +313,10 @@ export default function Painel() {
   return (
     <MenuLateral
       abaAtiva={abaAtiva}
-      aoSelecionar={setAbaAtiva}
+      aoSelecionar={(aba) => {
+        setAbaAtiva(aba);
+        setVerPlanos(false);
+      }}
       aoSair={() => {
         void supabase.auth.signOut();
       }}
@@ -366,6 +371,7 @@ export default function Painel() {
         }
         @media (max-width: 480px) { .painel-resumo { grid-template-columns: 1fr; } }
       `}</style>
+        {!verPlanos && (
         <div style={{ maxWidth: "960px", margin: "0 auto" }}>
           <h1
             style={{
@@ -420,6 +426,23 @@ export default function Painel() {
                     : "Seu período de teste de 7 dias encerrou. Seus orçamentos antigos continuam disponíveis para consulta."}
                 </span>
                 <div style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    onClick={() => setVerPlanos(true)}
+                    style={{
+                      color: acesso.pode_usar ? "var(--accent-primary)" : "#dc2626",
+                      backgroundColor: "transparent",
+                      border: "none",
+                      textDecoration: "none",
+                      fontWeight: "500",
+                      fontSize: "0.9rem",
+                      whiteSpace: "nowrap",
+                      cursor: "pointer",
+                      padding: 0,
+                    }}
+                  >
+                    Ver planos
+                  </button>
                   <a
                     href={`https://wa.me/${WHATSAPP_SUPORTE}?text=${encodeURIComponent(
                       acesso.pode_usar
@@ -949,6 +972,8 @@ export default function Painel() {
 
           {ehAdmin && abaAtiva === "master" && <Master />}
         </div>
+        )}
+        {verPlanos && <Planos emailUsuario={emailUsuario} aoVoltar={() => setVerPlanos(false)} />}
       </main>
     </MenuLateral>
   );
