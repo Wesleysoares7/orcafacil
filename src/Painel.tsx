@@ -331,16 +331,6 @@ export default function Painel() {
   const aprovados = lista.filter(
     (o) => o.status === "aprovado" || o.status === "pago",
   );
-  const hoje = new Date().toDateString();
-  const orcamentosHoje = lista.filter(
-    (o) => new Date(o.criado_em).toDateString() === hoje,
-  );
-  const aprovadosHoje = orcamentosHoje.reduce(
-    (total, o) =>
-      total +
-      (o.status === "aprovado" || o.status === "pago" ? Number(o.valor) : 0),
-    0,
-  );
 
   const termo = normalizarTexto(buscaCliente);
   const orcamentosFiltrados = lista.filter((item) => {
@@ -388,6 +378,7 @@ export default function Painel() {
       ehAdmin={ehAdmin}
     >
       <main
+        className="painel-container"
         style={{
           minHeight: "calc(100vh - 60px)",
           backgroundColor: "var(--bg-light)",
@@ -564,40 +555,18 @@ export default function Painel() {
                   </div>
                 </div>
               )}
-              <div className="painel-resumo">
+              <div className="painel-indicadores-grid">
                 {[
-                  ["Orçamentos hoje", orcamentosHoje.length],
-                  ["Aprovados hoje", formatarMoeda(aprovadosHoje)],
-                  [
-                    "Aguardando",
-                    lista.filter((o) => o.status === "enviado").length,
-                  ],
-                  [
-                    "Concluídos",
-                    lista.filter((o) => o.status === "pago").length,
-                  ],
+                  ["Aguardando aprovação", lista.filter((o) => o.status === "enviado").length],
+                  ["Aprovados", lista.filter((o) => o.status === "aprovado").length],
+                  ["Valor a receber", formatarMoeda(totalAprovado)],
+                  ["Valor recebido", formatarMoeda(totalPago)],
                 ].map(([rotulo, valor]) => (
-                  <div className="card painel-resumo-card" key={rotulo}>
-                    <p className="painel-resumo-rotulo">{rotulo}</p>
-                    <p className="painel-resumo-valor">{valor}</p>
+                  <div className="painel-glass" key={rotulo}>
+                    <p className="painel-indicador-rotulo">{rotulo}</p>
+                    <p className="painel-indicador-valor">{valor}</p>
                   </div>
                 ))}
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: "1rem",
-                  marginBottom: "2rem",
-                  color: "var(--text-secondary)",
-                }}
-              >
-                <p>
-                  Em aberto: <strong>{formatarMoeda(totalAberto)}</strong>
-                </p>
-                <p>
-                  Pago: <strong>{formatarMoeda(totalPago)}</strong>
-                </p>
               </div>
 
               <div className="painel-busca-filtros">

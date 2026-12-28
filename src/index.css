@@ -137,3 +137,85 @@ a:hover {
   border-radius: 12px;
   padding: 16px;
 }
+
+/* Glassmorphism e estilos da seção painel */
+.painel-container {
+  --glass-blur: 8px;
+  --glass-opacity: 0.75;
+}
+
+.painel-container .painel-glass {
+  background-color: color-mix(in srgb, var(--surface) calc(100% * var(--glass-opacity)), transparent);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.06);
+  transition: all 0.2s ease;
+}
+
+html[data-theme="dark"] .painel-container .painel-glass {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.painel-container .painel-glass:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 12px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+html[data-theme="dark"] .painel-container .painel-glass:hover {
+  box-shadow: 0 8px 12px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.painel-container .painel-indicador-valor {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--accent-primary) 100%, transparent);
+  word-break: break-word;
+}
+
+.painel-container .painel-indicador-rotulo {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.75rem;
+  font-weight: 500;
+}
+
+.painel-container .painel-indicadores-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+@media (max-width: 768px) {
+  .painel-container .painel-indicadores-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .painel-container .painel-indicadores-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .painel-container .painel-glass {
+    padding: 16px;
+  }
+  
+  .painel-container .painel-indicador-valor {
+    font-size: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .painel-container .painel-glass {
+    transition: none;
+  }
+  
+  .painel-container .painel-glass:hover {
+    transform: none;
+  }
+}
