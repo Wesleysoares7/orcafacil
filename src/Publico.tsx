@@ -4,6 +4,7 @@ import { StatusBadge } from "./components/StatusBadge";
 import { useToast } from "./components/ToastProvider";
 import { formatarMoeda, gerarPixCopiaECola } from "./utils/formato";
 import type { StatusOrcamento, ItemOrcamento } from "./types/dominio";
+import "./Publico.css";
 
 type Dados = {
   cliente: string;
@@ -63,6 +64,16 @@ export default function Publico({ id }: { id: string }) {
     void carregar();
   }, [carregar]);
 
+  const baixarPDF = () => {
+    const codigoCurto = String(o?.id ?? id ?? "")
+      .slice(0, 8)
+      .toUpperCase();
+    const tituloOriginal = document.title;
+    document.title = `Orcamento-${codigoCurto}`;
+    window.print();
+    document.title = tituloOriginal;
+  };
+
   async function aprovar() {
     setAprovando(true);
     const { error } = await supabase.rpc("aprovar_orcamento", { p_id: id });
@@ -98,7 +109,7 @@ export default function Publico({ id }: { id: string }) {
   if (carregando)
     return (
       <p style={{ padding: "1rem", color: "var(--text-secondary)" }}>
-        Carregando orçamento.
+        Carregando orçamento...
       </p>
     );
   if (erro)
@@ -127,316 +138,89 @@ export default function Publico({ id }: { id: string }) {
     .toUpperCase();
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "1rem",
-        backgroundColor: "var(--bg-light)",
-      }}
-    >
-      <div
-        className="card"
-        style={{
-          maxWidth: "var(--max-width-card, 680px)",
-          width: "100%",
-          backgroundColor: "white",
-          borderRadius: "14px",
-          border: "1px solid #e2e8f0",
-          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.08)",
-          overflow: "hidden",
-        }}
-      >
-        <div
-          style={{
-            background: "linear-gradient(135deg, #1e3a8a, #2563eb)",
-            color: "white",
-            padding: "24px",
-            textAlign: "center",
-          }}
-        >
-          <h1
-            style={{
-              fontSize: "1.5rem",
-              fontWeight: "bold",
-              marginBottom: "0.25rem",
-              margin: 0,
-            }}
+    <div className="orcamento-documento">
+      <div className="orcamento-container">
+        <div className="orcamento-acoes">
+          <button
+            type="button"
+            className="button-primary"
+            onClick={baixarPDF}
+            style={{ flex: 1 }}
           >
-            {o.recebedor_nome}
-          </h1>
-          <p style={{ fontSize: "0.875rem", margin: 0, opacity: 0.9 }}>
-            {o.recebedor_cidade}
-          </p>
+            📥 Baixar PDF
+          </button>
+          {o.status === "enviado" && (
+            <button
+              type="button"
+              className="button-primary"
+              onClick={aprovar}
+              disabled={vencido || aprovando}
+              style={{ flex: 1 }}
+            >
+              {aprovando ? "Aprovando..." : "✓ Aprovar orçamento"}
+            </button>
+          )}
         </div>
 
-        <div
-          style={{
-            padding: "24px",
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-            gap: "1.5rem",
-          }}
-        >
-          <div>
-            <p
-              style={{
-                fontSize: "0.75rem",
-                color: "var(--text-secondary)",
-                textTransform: "uppercase",
-                marginBottom: "0.5rem",
-                fontWeight: "600",
-              }}
-            >
-              Cliente
-            </p>
-            <p
-              style={{
-                fontSize: "1rem",
-                fontWeight: "600",
-                color: "var(--text-primary)",
-                margin: 0,
-              }}
-            >
-              {o.cliente}
-            </p>
+        <div className="orcamento-cabecalho">
+          <h1>{o.recebedor_nome}</h1>
+          <p>{o.recebedor_cidade}</p>
+          <div className="orcamento-codigo">{codigoCurto}</div>
+        </div>
+
+        <div className="orcamento-info">
+          <div className="orcamento-info-item">
+            <span className="orcamento-info-label">Cliente</span>
+            <p className="orcamento-info-valor">{o.cliente}</p>
           </div>
-          <div>
-            <p
-              style={{
-                fontSize: "0.75rem",
-                color: "var(--text-secondary)",
-                textTransform: "uppercase",
-                marginBottom: "0.5rem",
-                fontWeight: "600",
-              }}
-            >
-              Serviço
-            </p>
-            <p
-              style={{
-                fontSize: "1rem",
-                fontWeight: "600",
-                color: "var(--text-primary)",
-                margin: 0,
-              }}
-            >
-              {o.servico}
-            </p>
+          <div className="orcamento-info-item">
+            <span className="orcamento-info-label">Serviço</span>
+            <p className="orcamento-info-valor">{o.servico}</p>
           </div>
-          <div>
-            <p
-              style={{
-                fontSize: "0.75rem",
-                color: "var(--text-secondary)",
-                textTransform: "uppercase",
-                marginBottom: "0.5rem",
-                fontWeight: "600",
-              }}
-            >
-              Prazo
-            </p>
-            <p
-              style={{
-                fontSize: "1rem",
-                fontWeight: "600",
-                color: "var(--text-primary)",
-                margin: 0,
-              }}
-            >
-              {o.prazo_dias} dias
-            </p>
+          <div className="orcamento-info-item">
+            <span className="orcamento-info-label">Prazo</span>
+            <p className="orcamento-info-valor">{o.prazo_dias} dias</p>
           </div>
           {o.valido_ate && (
-            <div>
-              <p
-                style={{
-                  fontSize: "0.75rem",
-                  color: "var(--text-secondary)",
-                  textTransform: "uppercase",
-                  marginBottom: "0.5rem",
-                  fontWeight: "600",
-                }}
-              >
-                Válido até
-              </p>
-              <p
-                style={{
-                  fontSize: "1rem",
-                  fontWeight: "600",
-                  color: "var(--text-primary)",
-                  margin: 0,
-                }}
-              >
+            <div className="orcamento-info-item">
+              <span className="orcamento-info-label">Válido até</span>
+              <p className="orcamento-info-valor">
                 {o.valido_ate.split("-").reverse().join("/")}
               </p>
             </div>
           )}
-          <div>
-            <p
-              style={{
-                fontSize: "0.75rem",
-                color: "var(--text-secondary)",
-                textTransform: "uppercase",
-                marginBottom: "0.5rem",
-                fontWeight: "600",
-              }}
-            >
-              Código
-            </p>
-            <p
-              style={{
-                fontSize: "1rem",
-                fontWeight: "600",
-                color: "var(--text-primary)",
-                margin: 0,
-              }}
-            >
-              {codigoCurto}
-            </p>
-          </div>
-          <div style={{ display: "flex", alignItems: "flex-end" }}>
-            <StatusBadge status={o.status} />
+          <div className="orcamento-info-item">
+            <span className="orcamento-info-label">Status</span>
+            <div style={{ marginTop: "0.25rem" }}>
+              <StatusBadge status={o.status} />
+            </div>
           </div>
         </div>
 
         {o.detalhes && (
-          <div style={{ padding: "0 24px", marginBottom: "1rem" }}>
-            <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)" }}>
-              {o.detalhes}
-            </p>
-          </div>
+          <div className="orcamento-observacoes">{o.detalhes}</div>
         )}
 
         {Array.isArray(o.itens) && o.itens.length > 0 && (
-          <div
-            style={{
-              padding: "0 24px",
-              marginBottom: "1.5rem",
-              overflowX: "auto",
-              borderTop: "1px solid #e2e8f0",
-              paddingTop: "1.5rem",
-            }}
-          >
-            <table
-              style={{
-                width: "100%",
-                borderCollapse: "collapse",
-                fontSize: "0.875rem",
-              }}
-            >
+          <div className="orcamento-tabela-wrapper">
+            <table className="orcamento-tabela">
               <thead>
-                <tr style={{ borderBottom: "2px solid #e2e8f0" }}>
-                  <th
-                    style={{
-                      textAlign: "left",
-                      padding: "0.75rem 0",
-                      fontSize: "0.75rem",
-                      fontWeight: "600",
-                      color: "var(--text-secondary)",
-                      textTransform: "uppercase",
-                    }}
-                  >
-                    Nº
-                  </th>
-                  <th
-                    style={{
-                      textAlign: "left",
-                      padding: "0.75rem 0.75rem",
-                      fontSize: "0.75rem",
-                      fontWeight: "600",
-                      color: "var(--text-secondary)",
-                      textTransform: "uppercase",
-                    }}
-                  >
-                    Descrição
-                  </th>
-                  <th
-                    style={{
-                      textAlign: "right",
-                      padding: "0.75rem 0.75rem",
-                      fontSize: "0.75rem",
-                      fontWeight: "600",
-                      color: "var(--text-secondary)",
-                      textTransform: "uppercase",
-                    }}
-                  >
-                    Qtd
-                  </th>
-                  <th
-                    style={{
-                      textAlign: "right",
-                      padding: "0.75rem 0.75rem",
-                      fontSize: "0.75rem",
-                      fontWeight: "600",
-                      color: "var(--text-secondary)",
-                      textTransform: "uppercase",
-                    }}
-                  >
-                    Valor
-                  </th>
-                  <th
-                    style={{
-                      textAlign: "right",
-                      padding: "0.75rem 0",
-                      fontSize: "0.75rem",
-                      fontWeight: "600",
-                      color: "var(--text-secondary)",
-                      textTransform: "uppercase",
-                    }}
-                  >
-                    Total
-                  </th>
+                <tr>
+                  <th>Nº</th>
+                  <th>Descrição</th>
+                  <th>Qtd</th>
+                  <th>Valor Unitário</th>
+                  <th>Total</th>
                 </tr>
               </thead>
               <tbody>
                 {o.itens.map((item, idx) => (
-                  <tr key={idx} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                    <td
-                      style={{
-                        padding: "0.75rem 0",
-                        color: "var(--text-primary)",
-                        fontWeight: "500",
-                      }}
-                    >
-                      {String(idx + 1).padStart(2, "0")}
-                    </td>
-                    <td
-                      style={{
-                        padding: "0.75rem 0.75rem",
-                        color: "var(--text-primary)",
-                      }}
-                    >
-                      {item.descricao}
-                    </td>
-                    <td
-                      style={{
-                        padding: "0.75rem 0.75rem",
-                        color: "var(--text-primary)",
-                        textAlign: "right",
-                      }}
-                    >
-                      {item.quantidade}
-                    </td>
-                    <td
-                      style={{
-                        padding: "0.75rem 0.75rem",
-                        color: "var(--text-primary)",
-                        textAlign: "right",
-                      }}
-                    >
-                      {formatarMoeda(item.valor_unitario)}
-                    </td>
-                    <td
-                      style={{
-                        padding: "0.75rem 0",
-                        color: "var(--text-primary)",
-                        textAlign: "right",
-                        fontWeight: "600",
-                      }}
-                    >
+                  <tr key={idx}>
+                    <td>{String(idx + 1).padStart(2, "0")}</td>
+                    <td>{item.descricao}</td>
+                    <td>{item.quantidade}</td>
+                    <td>{formatarMoeda(item.valor_unitario)}</td>
+                    <td>
                       {formatarMoeda(item.quantidade * item.valor_unitario)}
                     </td>
                   </tr>
@@ -446,153 +230,38 @@ export default function Publico({ id }: { id: string }) {
           </div>
         )}
 
-        <div
-          style={{
-            padding: "0 24px 24px 24px",
-            display: "grid",
-            gridTemplateColumns: "1fr auto",
-            gap: "2rem",
-            borderTop: "1px solid #e2e8f0",
-            paddingTop: "1.5rem",
-          }}
-        >
+        <div className="orcamento-total">
           <div />
-          <div
-            style={{
-              background: "#1d4ed8",
-              color: "#ffffff",
-              borderRadius: "10px",
-              padding: "12px 18px",
-              textAlign: "right",
-              minWidth: "fit-content",
-            }}
-          >
-            <p
-              style={{
-                fontSize: "0.75rem",
-                textTransform: "uppercase",
-                margin: "0 0 0.5rem 0",
-                opacity: 0.9,
-                fontWeight: "500",
-              }}
-            >
-              Total Geral
-            </p>
-            <p style={{ fontSize: "1.75rem", fontWeight: "bold", margin: 0 }}>
-              {formatarMoeda(o.valor)}
-            </p>
+          <div className="orcamento-total-bloco">
+            <p className="orcamento-total-label">Total Geral</p>
+            <p className="orcamento-total-valor">{formatarMoeda(o.valor)}</p>
           </div>
         </div>
 
         {vencido && (
-          <div
-            style={{
-              backgroundColor: "#fee2e2",
-              border: "1px solid #fca5a5",
-              margin: "0 24px 1rem 24px",
-              borderRadius: "0.5rem",
-              padding: "0.75rem",
-              color: "#dc2626",
-              fontSize: "0.875rem",
-            }}
-          >
-            Este orçamento venceu.
-          </div>
-        )}
-
-        {o.status === "enviado" && (
-          <div style={{ padding: "0 24px 24px 24px" }}>
-            <button
-              type="button"
-              className="button-primary"
-              onClick={aprovar}
-              disabled={vencido || aprovando}
-              style={{ width: "100%" }}
-            >
-              {aprovando ? "Aprovando..." : "Aprovar orçamento"}
-            </button>
+          <div className="orcamento-alerta">
+            ⏰ Este orçamento venceu.
           </div>
         )}
 
         {o.status === "aprovado" && (
-          <div
-            style={{
-              padding: "0 24px 24px 24px",
-              display: "grid",
-              gap: "1rem",
-            }}
-          >
+          <div className="orcamento-pix">
             <div>
-              <p
-                style={{
-                  fontSize: "0.875rem",
-                  fontWeight: "600",
-                  marginBottom: "0.75rem",
-                  color: "var(--text-primary)",
-                }}
-              >
-                Pague pelo Pix:
-              </p>
-              <div
-                className="pix-code"
-                style={{
-                  backgroundColor: "#f8fafc",
-                  border: "1px solid #e2e8f0",
-                  borderRadius: "8px",
-                  padding: "12px",
-                  fontFamily: "monospace",
-                  fontSize: "12px",
-                  wordBreak: "break-all",
-                  overflowWrap: "anywhere",
-                  marginBottom: "0.75rem",
-                  color: "var(--text-primary)",
-                  lineHeight: "1.5",
-                }}
-              >
-                {pixCopiaECola}
-              </div>
+              <p className="orcamento-pix-titulo">Pague pelo Pix:</p>
+              <div className="orcamento-pix-codigo">{pixCopiaECola}</div>
               <button
                 type="button"
                 className="button-primary"
                 onClick={copiarPixCopiaECola}
-                style={{ marginBottom: "1rem", width: "100%" }}
+                style={{ width: "100%" }}
               >
                 Copiar Pix Copia e Cola
               </button>
             </div>
 
-            <div
-              className="pix-block"
-              style={{
-                backgroundColor: "#f8fafc",
-                border: "1px solid #e2e8f0",
-                borderRadius: "8px",
-                padding: "12px",
-              }}
-            >
-              <p
-                style={{
-                  fontSize: "0.75rem",
-                  textTransform: "uppercase",
-                  color: "var(--text-secondary)",
-                  marginBottom: "0.5rem",
-                  fontWeight: "600",
-                }}
-              >
-                Chave Pix avulsa:
-              </p>
-              <p
-                style={{
-                  fontSize: "0.875rem",
-                  fontWeight: "600",
-                  color: "var(--text-primary)",
-                  wordBreak: "break-all",
-                  overflowWrap: "anywhere",
-                  marginBottom: "0.75rem",
-                }}
-              >
-                {o.chave_pix}
-              </p>
+            <div className="orcamento-pix-bloco">
+              <span className="orcamento-info-label">Chave Pix avulsa:</span>
+              <p className="orcamento-pix-chave">{o.chave_pix}</p>
               <button
                 type="button"
                 className="button-primary"
@@ -606,18 +275,8 @@ export default function Publico({ id }: { id: string }) {
         )}
 
         {o.status === "pago" && (
-          <div style={{ padding: "0 24px 24px 24px" }}>
-            <div
-              style={{
-                backgroundColor: "#ecfdf5",
-                border: "1px solid #86efac",
-                borderRadius: "0.5rem",
-                padding: "1rem",
-                textAlign: "center",
-                color: "var(--status-paid)",
-                fontWeight: "500",
-              }}
-            >
+          <div className="orcamento-pago">
+            <div className="orcamento-pago-box">
               ✓ Pagamento confirmado. Obrigado!
             </div>
           </div>
